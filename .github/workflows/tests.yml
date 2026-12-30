@@ -22,7 +22,7 @@ jobs:
       # Tests swap in a fake embedding model, so the heavy
       # sentence-transformers/torch install is not needed here.
       - name: Install test dependencies
-        run: pip install numpy scikit-learn pypdf pydantic pytest
+        run: pip install numpy scikit-learn pypdf pydantic requests pytest
 
       - name: Run tests
         run: python -m pytest tests -v

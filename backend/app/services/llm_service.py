@@ -21,7 +21,6 @@ class LLMService:
         self.ollama_base_url = ollama_base_url
         self.model = model
         self.generate_endpoint = f"{ollama_base_url}/api/generate"
-        self._is_available = None
 
     def _build_prompt(self, question: str, context: str) -> str:
         """Build the prompt with system instruction and grounded context.
@@ -55,23 +54,21 @@ Answer:"""
         return prompt
 
     def _check_ollama_available(self) -> bool:
-        """Check if Ollama is running and accessible.
-        
+        """Check if Ollama is running and accessible right now.
+
+        The result is deliberately not cached: Ollama can start or stop while
+        the backend is running, and a stale answer would last until restart.
+
         Returns:
             True if Ollama is available, False otherwise
         """
-        if self._is_available is not None:
-            return self._is_available
-
         try:
             response = requests.get(
                 f"{self.ollama_base_url}/api/tags",
                 timeout=2
             )
-            self._is_available = response.status_code == 200
-            return self._is_available
-        except (requests.RequestException, Exception):
-            self._is_available = False
+            return response.status_code == 200
+        except requests.RequestException:
             return False
 
     def generate_answer(self, question: str, context: str) -> Optional[str]:

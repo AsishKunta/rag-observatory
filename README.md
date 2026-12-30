@@ -96,7 +96,7 @@ pip install -r backend/requirements.txt
 ### 3. Run backend
 
 ```bash
-uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
 ```
 
 ### 4. Open Swagger
@@ -115,7 +115,8 @@ Expected:
 
 ```json
 {
-  "status": "healthy"
+  "status": "healthy",
+  "service": "RAG Observatory"
 }
 ```
 
@@ -177,7 +178,8 @@ python -m pytest tests -v
 ```
 
 The suite covers embedding-cache correctness, upload safety (path traversal and
-PDF validation), chunking, and hybrid retrieval ranking. It uses a deterministic
+PDF validation), chunking, hybrid retrieval ranking, and Ollama availability
+checks. It uses a deterministic
 fake embedding model, so no model download or Ollama is needed. See
 [`tests/README.md`](tests/README.md).
 

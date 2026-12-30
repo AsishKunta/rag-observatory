@@ -44,20 +44,20 @@ Full results, including every answer: [`results/phase4.json`](results/phase4.jso
 
 | Approach | Correct refusals | Incorrect refusals | ...with the passage retrieved |
 | --- | --- | --- | --- |
-| No grading; the model may decline by itself (before) | 7/10 | 3/30 | 1 |
+| No grading; the model may decline by itself (default) | 7/10 | 3/30 | 1 |
 | Similarity score cutoff | 8/10 | 7/30 | 6 |
 | Grading step alone | 5/10 | 1/30 | 0 |
-| Grading, then the model sees relevant chunks only (app) | 8/10 | 6/30 | 3 |
+| Grading, then the model sees relevant chunks only (`GRADING_ENABLED=true`) | 8/10 | 6/30 | 3 |
 | Grading, then the model sees all three chunks | 8/10 | 4/30 | 1 |
 
 | Latency | Median | p95 |
 | --- | --- | --- |
 | Grading three chunks | 823 ms | 913 ms |
-| Whole answer, no grading | 1419 ms | 2322 ms |
-| Whole answer, with grading (app) | 1770 ms | 2571 ms |
+| Whole answer, no grading (default) | 1419 ms | 2322 ms |
+| Whole answer, with grading | 1770 ms | 2571 ms |
 
 - **Grading did not clearly help.** It added one correct refusal and three incorrect
-  ones, which is too few either way to separate from chance.
+  ones, which is too few either way to separate from chance. It is off by default.
 - **Tuning looked better than testing.** The grading step alone refused 12 of 12
   unanswerable tuning questions but only 5 of 10 here.
 - Passing all three chunks looks better on these questions but not on the tuning

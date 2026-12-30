@@ -4,10 +4,12 @@ from fastapi import APIRouter
 from app.models.document import AnswerResponse, QuestionRequest
 from app.services.retrieval_service import RetrievalService
 from app.services.llm_service import LLMService
+from app.services.grading_service import REFUSAL_ANSWER, GradingService
 
 router = APIRouter()
 retrieval_service = RetrievalService()
 llm_service = LLMService()
+grading_service = GradingService(llm_service)
 
 @router.post("/ask", response_model=AnswerResponse, tags=["ask"])
 async def ask_question(payload: QuestionRequest):
@@ -16,12 +18,20 @@ async def ask_question(payload: QuestionRequest):
     retrieval_results = retrieval_service.search_semantic(payload.question)
     matches = retrieval_results.get("matches", [])
     confidence = retrieval_results.get("confidence", 0.0)
+
+    # Step 2: Keep only chunks that help answer the question. If grading isn't
+    # possible (None), carry on with every chunk rather than refuse wrongly.
+    if matches:
+        relevant = grading_service.keep_relevant(payload.question, matches)
+        if relevant == []:
+            return AnswerResponse(answer=REFUSAL_ANSWER, sources=[], retrieval="semantic", confidence=0.0)
+        matches = relevant or matches
     sources = list(dict.fromkeys(match["source"] for match in matches))
 
-    # Step 2: Combine retrieved chunks into context for LLM
+    # Step 3: Combine retrieved chunks into context for LLM
     context = "\n\n".join(match["content"] for match in matches) if matches else ""
 
-    # Step 3: Generate answer using LLM with context
+    # Step 4: Generate answer using LLM with context
     retrieval_type = "semantic"
     answer = "No relevant content found."
 

@@ -1,6 +1,7 @@
 """Question answering endpoint for engineering knowledge queries."""
 
 from fastapi import APIRouter
+from app.config.settings import settings
 from app.models.document import AnswerResponse, QuestionRequest
 from app.services.retrieval_service import RetrievalService
 from app.services.llm_service import LLMService
@@ -19,9 +20,9 @@ async def ask_question(payload: QuestionRequest):
     matches = retrieval_results.get("matches", [])
     confidence = retrieval_results.get("confidence", 0.0)
 
-    # Step 2: Keep only chunks that help answer the question. If grading isn't
+    # Step 2 (optional): Keep only chunks that help answer the question. If grading isn't
     # possible (None), carry on with every chunk rather than refuse wrongly.
-    if matches:
+    if settings.grading_enabled and matches:
         relevant = grading_service.keep_relevant(payload.question, matches)
         if relevant == []:
             return AnswerResponse(answer=REFUSAL_ANSWER, sources=[], retrieval="semantic", confidence=0.0)

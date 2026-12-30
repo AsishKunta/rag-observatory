@@ -8,6 +8,7 @@ from tests.helpers import fresh_embedding_service
 
 fresh_embedding_service()  # makes the app imports below safe without the real model
 
+from app.config.settings import settings  # noqa: E402
 from app.services.grading_service import RELEVANCE_CUTOFF, GradingService  # noqa: E402
 from app.services.llm_service import LLMService  # noqa: E402
 
@@ -65,12 +66,13 @@ except ImportError:
 
 @unittest.skipUnless(fastapi, "FastAPI is not installed")
 class AskEndpointTests(unittest.IsolatedAsyncioTestCase):
-    async def ask(self, relevant, generated="An answer."):
+    async def ask(self, relevant, generated="An answer.", enabled=True):
         from app.api import ask
         from app.models.document import QuestionRequest
 
         found = {"matches": [dict(c) for c in CHUNKS], "confidence": 0.7}
         with (
+            mock.patch.object(settings, "grading_enabled", enabled),
             mock.patch.object(ask.retrieval_service, "search_semantic", return_value=found),
             mock.patch.object(ask.grading_service, "keep_relevant", return_value=relevant),
             mock.patch.object(ask.llm_service, "generate_answer", return_value=generated) as generate,
@@ -82,6 +84,11 @@ class AskEndpointTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(answer.answer.startswith("I don't know"))
         self.assertEqual((answer.sources, answer.confidence), ([], 0.0))
         generate.assert_not_called()
+
+    async def test_does_not_grade_when_disabled(self):
+        answer, generate = await self.ask(relevant=[], enabled=False)
+        self.assertEqual(answer.answer, "An answer.")
+        generate.assert_called_once_with("question", "first\n\nsecond")
 
     async def test_answers_from_relevant_chunks_only(self):
         answer, generate = await self.ask(relevant=CHUNKS[1:])

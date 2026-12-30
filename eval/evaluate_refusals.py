@@ -3,15 +3,19 @@
     python eval/evaluate_refusals.py --output FILE
     python eval/evaluate_refusals.py --questions eval/tuning_questions.json --grades-only
 
-Compares three ways of deciding when to say "I don't know":
+Compares ways of deciding when to say "I don't know":
 - no grading: the answering model gets all top 3 chunks and may decline by itself
-- grading: chunks are graded first, and the question is refused if none is relevant
+- grading, filtered: refuse if no chunk is relevant, else answer from the relevant ones
+- grading, all chunks: refuse if no chunk is relevant, else answer from all three
 - score cutoff: refuse if the best embedding similarity is low; a cheap reference
 
 A correct refusal is an unanswerable question that was refused. An incorrect
 refusal is an answerable question that was refused; it is counted separately
 when the right passage was not retrieved, because refusing is then reasonable.
 Whether given answers are correct is not measured.
+
+Ollama reuses prompts it has already seen, which makes repeat runs look several
+times faster. Only trust latency from the first run after Ollama loads the model.
 """
 
 import argparse
@@ -118,21 +122,29 @@ def main() -> None:
                     raise SystemExit(f"{question['id']}: answer generation failed, so results would be misleading.")
                 row["ungraded_answer"], row["graded_answer"] = answer, graded_answer
                 row["model_declined"] = declined(answer)
-                row["graded_pipeline_refused"] = row["grading_refused"] or declined(graded_answer)
+                row["filtered_refused"] = row["grading_refused"] or declined(graded_answer)
+                row["gated_refused"] = row["grading_refused"] or row["model_declined"]
             rows.append(row)
 
     approaches = {"score cutoff": "score_cutoff_refused", "grading step alone": "grading_refused"}
     if not args.grades_only:
         approaches = {"no grading (before)": "model_declined", **approaches,
-                      "grading + model (after)": "graded_pipeline_refused"}
+                      "grading, filtered": "filtered_refused", "grading, all chunks": "gated_refused"}
     summary = {name: summarize(rows, key) for name, key in approaches.items()}
     grading = [row["grading_ms"] for row in rows]
     latency = {"grading_ms_median": statistics.median(grading), "grading_ms_p95": ev.percentile(grading, 0.95)}
     if not args.grades_only:
-        before = [row["search_ms"] + row["ungraded_generation_ms"] for row in rows]
-        after = [row["search_ms"] + row["grading_ms"] + row["graded_generation_ms"] for row in rows]
-        latency |= {"total_before_ms_median": statistics.median(before), "total_after_ms_median": statistics.median(after),
-                    "total_before_ms_p95": ev.percentile(before, 0.95), "total_after_ms_p95": ev.percentile(after, 0.95)}
+        totals = {
+            "no_grading": [row["search_ms"] + row["ungraded_generation_ms"] for row in rows],
+            "filtered": [row["search_ms"] + row["grading_ms"] + row["graded_generation_ms"] for row in rows],
+            "all_chunks": [
+                row["search_ms"] + row["grading_ms"] + (0 if row["grading_refused"] else row["ungraded_generation_ms"])
+                for row in rows
+            ],
+        }
+        for name, values in totals.items():
+            latency[f"total_{name}_ms_median"] = statistics.median(values)
+            latency[f"total_{name}_ms_p95"] = ev.percentile(values, 0.95)
 
     print(f"{'approach':<26}{'correct refusals':>18}{'incorrect refusals':>20}{'(passage was found)':>21}")
     for name, s in summary.items():

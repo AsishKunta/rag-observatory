@@ -1,0 +1,453 @@
+{
+  "measured_at": "2026-12-30T23:19:06+00:00",
+  "model": "llama3.2",
+  "relevance_cutoff": 0.025,
+  "similarity_cutoff": 0.64,
+  "summary": {
+    "no grading (before)": {
+      "correct_refusals": 11,
+      "unanswerable": 12,
+      "incorrect_refusals": 4,
+      "answerable": 12,
+      "incorrect_refusals_with_passage_retrieved": 2
+    },
+    "score cutoff": {
+      "correct_refusals": 12,
+      "unanswerable": 12,
+      "incorrect_refusals": 5,
+      "answerable": 12,
+      "incorrect_refusals_with_passage_retrieved": 4
+    },
+    "grading step alone": {
+      "correct_refusals": 12,
+      "unanswerable": 12,
+      "incorrect_refusals": 1,
+      "answerable": 12,
+      "incorrect_refusals_with_passage_retrieved": 0
+    },
+    "grading, filtered": {
+      "correct_refusals": 12,
+      "unanswerable": 12,
+      "incorrect_refusals": 3,
+      "answerable": 12,
+      "incorrect_refusals_with_passage_retrieved": 2
+    },
+    "grading, all chunks": {
+      "correct_refusals": 12,
+      "unanswerable": 12,
+      "incorrect_refusals": 4,
+      "answerable": 12,
+      "incorrect_refusals_with_passage_retrieved": 2
+    }
+  },
+  "questions": [
+    {
+      "id": "d01",
+      "answerable": true,
+      "passage_retrieved": false,
+      "grades": [
+        0.2195,
+        0.6131,
+        0.0365
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_answer": "No, you cannot change the page size of an SQLite database that is already in WAL mode.",
+      "graded_answer": "No, you cannot change the page size of an SQLite database that is already in WAL mode.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "d02",
+      "answerable": true,
+      "passage_retrieved": false,
+      "grades": [
+        0.0754,
+        0.0303,
+        0.1871
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_answer": "When switching to WAL succeeds, the journal_mode pragma returns WAL.",
+      "graded_answer": "When switching to WAL succeeds, the journal_mode pragma returns WAL.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "d03",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.4555,
+        0.2214,
+        0.3613
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "A super-journal holds the names of the individual database rollback journals for each of the ATTACHed databases, and the name of the super-journal itself.",
+      "graded_answer": "A super-journal holds the names of the individual database rollback journals for each of the ATTACHed databases, and the name of the super-journal itself.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "d04",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.461,
+        0.1201,
+        0.0113
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "NFS is a bad place to keep an SQLite database because of potential locking problems on network filesystems under Windows, and issues with POSIX advisory locking being buggy or unimplemented on many NFS implementations, including recent versions of Mac OS X.",
+      "graded_answer": "NFS is a bad place to keep an SQLite database because of potential locking issues, which can lead to database corruption. Additionally, older versions of SQLite may not be compatible with newer WAL-mode databases, causing errors.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "d05",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.4654,
+        0.1937,
+        0.0087
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_answer": "Yes, file descriptors are shared between Python interpreters in one process.",
+      "graded_answer": "Yes, file descriptors are shared between Python interpreters in one process.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "d06",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.6406,
+        0.3296,
+        0.1235
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_answer": "The public projects that already use multiple Python interpreters are:\n\n* `mod_wsgi`\n* `OpenStack Ceph`\n* `JEP`",
+      "graded_answer": "The public projects that already use multiple Python interpreters are:\n\n* `mod_wsgi`\n* `OpenStack Ceph`\n* `JEP`",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "d07",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.6554,
+        0.326,
+        0.1392
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_answer": "Setting PYTHONGIL=1 forces the GIL to be enabled.",
+      "graded_answer": "Setting PYTHONGIL=1 forces the GIL to be enabled.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "d08",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.0727,
+        0.7129,
+        0.0428
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d09",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.0115,
+        0.0295,
+        0.0256
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d10",
+      "answerable": true,
+      "passage_retrieved": false,
+      "grades": [
+        0.058,
+        0.0581,
+        0.0094
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": "NIST defines 3 deployment models for cloud computing:",
+      "model_declined": true,
+      "filtered_refused": false,
+      "gated_refused": true
+    },
+    {
+      "id": "d11",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.6959,
+        0.0046,
+        0.0225
+      ],
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "A hybrid cloud is a composition of two or more distinct cloud infrastructures, such as private, community, or public cloud, provisioned for open use by the general public.",
+      "graded_answer": "A hybrid cloud is a cloud infrastructure that combines two or more distinct cloud infrastructures, such as a private cloud, public cloud, and/or community cloud, to provide a flexible and scalable IT environment.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "d12",
+      "answerable": true,
+      "passage_retrieved": false,
+      "grades": [
+        0.0012,
+        0.0005,
+        0.0003
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": false,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d13",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.002,
+        0.0009,
+        0.003
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d14",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0038,
+        0.005,
+        0.0048
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d15",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0008,
+        0.0009,
+        0.0003
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d16",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0003,
+        0.0013,
+        0.0004
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d17",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0242,
+        0.0071,
+        0.0077
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d18",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0011,
+        0.0156,
+        0.001
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "To install a free-threaded Python build on Ubuntu, you can use the following steps:\n\n1. Install the build-essential package: `sudo apt-get install build-essential`\n2. Clone the CPython repository: `git clone https://github.com/python/cpython.git`\n3. Change into the cloned repository: `cd cpython`\n4. Configure the build with `--disable-gil` option: `./configure --disable-gil`\n5. Build the Python extension module: `make`\n6. Install the Python extension module: `make install`\n\nNote: This will install a custom-built Python interpreter without the Global Interpreter Lock (GIL).",
+      "graded_answer": null,
+      "model_declined": false,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d19",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0062,
+        0.0015,
+        0.0078
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d20",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0011,
+        0.0009,
+        0.0205
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d21",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0142,
+        0.0102,
+        0.0191
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d22",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0036,
+        0.0018,
+        0.0057
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d23",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0006,
+        0.0008,
+        0.0004
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "d24",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0129,
+        0.0178,
+        0.0074
+      ],
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    }
+  ]
+}

@@ -14,6 +14,7 @@ from app.services.embedding_service import EmbeddingService
 logger = logging.getLogger(__name__)
 
 STOP_WORDS = {"what", "is", "explain", "tell", "about", "the", "a", "an"}
+RANKING_METHODS = ("semantic", "keyword", "hybrid")
 
 
 def normalize_text(text: str) -> str:
@@ -138,70 +139,77 @@ class RetrievalService:
         """Search extracted text files and return the top matching text chunks (deprecated - use search_semantic)."""
         return self.search_semantic(question)
 
-    def search_semantic(self, question: str) -> dict[str, Any]:
-        """Search documents using hybrid semantic + keyword retrieval."""
+    def _load_chunks(self) -> list[dict[str, Any]]:
+        """Read every processed document and split it into chunks."""
         processed_dir = Path(settings.upload_dir) / "processed"
         if not processed_dir.exists():
-            return {"matches": [], "retrieval": "semantic", "confidence": 0.0}
+            return []
 
-        query_tokens = text_tokens(question, remove_stopwords=True)
-        if not query_tokens:
-            query_tokens = text_tokens(question)
-        if not query_tokens:
-            return {"matches": [], "retrieval": "semantic", "confidence": 0.0}
-
-        all_matches: list[dict[str, Any]] = []
-        chunk_texts: list[str] = []
-
+        chunks: list[dict[str, Any]] = []
         for txt_file in sorted(processed_dir.glob("*.txt")):
-            raw_text = txt_file.read_text(encoding="utf-8")
-            cleaned_text = clean_text(raw_text)
-            chunks = split_into_chunks(cleaned_text, size=400, overlap=100)
+            cleaned_text = clean_text(txt_file.read_text(encoding="utf-8"))
+            for chunk in split_into_chunks(cleaned_text, size=400, overlap=100):
+                chunks.append({"source": txt_file.name, "content": chunk})
+        return chunks
 
-            for chunk in chunks:
-                chunk_tokens = text_tokens(chunk, remove_stopwords=True)
-                keyword_score = score_chunk(query_tokens, chunk_tokens)
-                chunk_texts.append(chunk)
-                all_matches.append({
-                    "keyword_score": keyword_score,
-                    "source": txt_file.name,
-                    "content": chunk,
-                })
+    def _keyword_scores(self, question: str, chunks: list[dict[str, Any]]) -> list[float]:
+        """Score each chunk from 0 to 1 by keyword overlap with the question."""
+        query_tokens = text_tokens(question, remove_stopwords=True) or text_tokens(question)
+        return [
+            min(score_chunk(query_tokens, text_tokens(chunk["content"], remove_stopwords=True)) / 10.0, 1.0)
+            for chunk in chunks
+        ]
 
-        if not all_matches:
-            return {"matches": [], "retrieval": "semantic", "confidence": 0.0}
+    def _semantic_scores(self, question: str, chunks: list[dict[str, Any]]) -> list[float]:
+        """Score each chunk by embedding similarity to the question."""
+        query_embedding = self.embedding_service.embed([question])[0]
+        chunk_embeddings = self.embedding_service.embed([chunk["content"] for chunk in chunks])
+        return [cosine_similarity_score(query_embedding, embedding) for embedding in chunk_embeddings]
 
+    def rank_chunks(self, question: str, method: str = "hybrid") -> list[dict[str, Any]]:
+        """Return every chunk with its score, best first.
+
+        Methods: "semantic", "keyword", or "hybrid" (80% semantic, 20% keyword).
+        Embedding errors are raised, so an evaluation can never silently
+        measure a fallback instead of the method it asked for.
+        """
+        if method not in RANKING_METHODS:
+            raise ValueError(f"Unknown ranking method: {method}")
+        if not text_tokens(question):
+            return []
+        chunks = self._load_chunks()
+        if not chunks:
+            return []
+
+        if method == "semantic":
+            scores = self._semantic_scores(question, chunks)
+        elif method == "keyword":
+            scores = self._keyword_scores(question, chunks)
+        else:
+            keyword_scores = self._keyword_scores(question, chunks)
+            semantic_scores = self._semantic_scores(question, chunks)
+            scores = [
+                (0.8 * semantic) + (0.2 * keyword)
+                for semantic, keyword in zip(semantic_scores, keyword_scores)
+            ]
+
+        ranked = [{**chunk, "score": score} for chunk, score in zip(chunks, scores)]
+        ranked.sort(key=lambda item: item["score"], reverse=True)
+        return ranked
+
+    def search_semantic(self, question: str) -> dict[str, Any]:
+        """Search documents using hybrid semantic + keyword retrieval."""
         try:
-            query_embedding = self.embedding_service.embed([question])[0]
-            chunk_embeddings = self.embedding_service.embed(chunk_texts)
-
-            for idx, match in enumerate(all_matches):
-                semantic_score = cosine_similarity_score(query_embedding, chunk_embeddings[idx])
-                normalized_keyword_score = min(match["keyword_score"] / 10.0, 1.0)
-                final_score = (0.8 * semantic_score) + (0.2 * normalized_keyword_score)
-                match["semantic_score"] = semantic_score
-                match["score"] = final_score
-
+            ranked = self.rank_chunks(question, method="hybrid")
         except Exception:
             # Keep serving keyword results, but never degrade silently.
             logger.exception("Semantic scoring failed; falling back to keyword-only retrieval.")
-            for match in all_matches:
-                keyword_score = match["keyword_score"]
-                normalized_keyword_score = min(keyword_score / 10.0, 1.0)
-                match["semantic_score"] = 0.0
-                match["score"] = normalized_keyword_score
+            ranked = self.rank_chunks(question, method="keyword")
 
-        all_matches.sort(key=lambda item: item["score"], reverse=True)
-
-        top_matches = [match for match in all_matches if match["score"] >= 0.1][:3]
-        if not top_matches and all_matches:
-            top_matches = all_matches[:3]
-
+        top_matches = [match for match in ranked if match["score"] >= 0.1][:3] or ranked[:3]
         confidence = float(top_matches[0]["score"]) if top_matches else 0.0
 
         for match in top_matches:
-            match.pop("keyword_score", None)
-            match.pop("semantic_score", None)
             answer_text = truncate_answer(match["content"], max_chars=1200)
             match["content"] = format_answer(answer_text)
 

@@ -9,6 +9,24 @@ python eval/evaluate.py --output eval/results/baselines.json  # measure
 
 The metric definitions are in the docstring of [`evaluate.py`](evaluate.py).
 
+## Results
+
+Measured 2026-12-30 on an Apple silicon Mac with 1254 chunks. Quality covers
+the 30 answerable questions; latency covers all 40, 3 runs each. Full results are in
+[`results/baselines.json`](results/baselines.json).
+
+| Method | recall@3 | MRR@10 | Median latency | p95 latency |
+| --- | --- | --- | --- | --- |
+| Semantic only | 0.567 | 0.535 | 142 ms | 148 ms |
+| 80/20 hybrid | 0.567 | 0.536 | 177 ms | 191 ms |
+
+The hybrid returns the same top 3 as semantic search on 37 of 40 questions. Its
+keyword score is capped at a level that, averaged over the questions, 65% of
+chunks reach, so it often adds the same amount to competing chunks.
+
+With 30 questions, one question moves recall@3 by up to 0.033, so treat small
+differences as noise.
+
 ## Questions
 
 [`questions.json`](questions.json) has 40 questions: 30 the documents can answer

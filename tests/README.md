@@ -22,3 +22,4 @@ and do not require Ollama.
 | `test_llm_service.py` | Ollama availability is re-checked on every request, so starting or stopping it needs no backend restart |
 | `test_bm25.py` | BM25 scoring against a hand calculation; reciprocal rank fusion |
 | `test_evaluation.py` | Evaluation metrics; the 40-question set stays valid; each ranking method; fallback when embeddings fail |
+| `test_grading.py` | Relevance grading, "I don't know" answers, and answering ungraded when Ollama can't grade |

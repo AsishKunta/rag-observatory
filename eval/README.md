@@ -4,28 +4,36 @@ Measures how well retrieval finds the right passages, and how long it takes.
 
 ```bash
 python eval/evaluate.py --check                               # validate the questions, no model needed
-python eval/evaluate.py --output eval/results/baselines.json  # measure
+python eval/evaluate.py --output eval/results/latest.json     # measure
 ```
 
 The metric definitions are in the docstring of [`evaluate.py`](evaluate.py).
 
 ## Results
 
-Measured 2026-12-30 on an Apple silicon Mac with 1254 chunks. Quality covers
-the 30 answerable questions; latency covers all 40, 3 runs each. Full results are in
-[`results/baselines.json`](results/baselines.json).
+Measured 2026-12-30 on an Apple silicon Mac with 1254 chunks, all methods in the
+same run. Quality covers the 30 answerable questions; latency covers retrieval
+for all 40, 3 runs each. Full results: [`results/phase3.json`](results/phase3.json).
+The earlier baseline-only run is in [`results/baselines.json`](results/baselines.json).
 
 | Method | recall@3 | MRR@10 | Median latency | p95 latency |
 | --- | --- | --- | --- | --- |
-| Semantic only | 0.567 | 0.535 | 142 ms | 148 ms |
-| 80/20 hybrid | 0.567 | 0.536 | 177 ms | 191 ms |
+| Semantic only | 0.567 | 0.535 | 140 ms | 144 ms |
+| 80/20 hybrid (previous default) | 0.567 | 0.536 | 176 ms | 187 ms |
+| BM25 only | 0.767 | 0.682 | 28 ms | 29 ms |
+| Semantic + BM25, rank fusion (default) | 0.867 | 0.632 | 155 ms | 161 ms |
 
-The hybrid returns the same top 3 as semantic search on 37 of 40 questions. Its
-keyword score is capped at a level that, averaged over the questions, 65% of
-chunks reach, so it often adds the same amount to competing chunks.
+- **Rank fusion against the 80/20 hybrid:** recall@3 improved on 10 questions and
+  got worse on 1 (two-sided sign test, p = 0.012).
+- **Rank fusion against BM25 alone:** better on 4 and worse on 1, which is too few
+  to be conclusive (p = 0.375). BM25 alone has the higher MRR and is much faster.
+- **Why the 80/20 hybrid adds little:** its keyword score is capped at a level that,
+  averaged over the questions, 65% of chunks reach.
 
-With 30 questions, one question moves recall@3 by up to 0.033, so treat small
-differences as noise.
+BM25 (`k1=1.5`, `b=0.75`) and rank fusion (`k=60`) use standard defaults and were
+not tuned on these questions. With 30 questions, one question moves recall@3 by up
+to 0.033. The questions were written with the documents in view, so shared wording
+may favour BM25.
 
 ## Questions
 

@@ -1,7 +1,9 @@
 """Retrieval service for finding relevant document chunks in extracted text files."""
 
 import logging
+import math
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +16,12 @@ from app.services.embedding_service import EmbeddingService
 logger = logging.getLogger(__name__)
 
 STOP_WORDS = {"what", "is", "explain", "tell", "about", "the", "a", "an"}
-RANKING_METHODS = ("semantic", "keyword", "hybrid")
+RANKING_METHODS = ("semantic", "keyword", "hybrid", "bm25", "rrf")
+
+# Standard published defaults, deliberately not tuned on the evaluation questions.
+BM25_K1 = 1.5
+BM25_B = 0.75
+RRF_K = 60
 
 
 def normalize_text(text: str) -> str:
@@ -124,6 +131,40 @@ def score_chunk(query_tokens: list[str], chunk_tokens: list[str]) -> int:
     return score
 
 
+def bm25_scores(query_tokens: list[str], documents: list[list[str]]) -> list[float]:
+    """Score tokenized documents against a query with Okapi BM25.
+
+    Rare query terms count more, repeated terms have diminishing returns, and
+    long documents are not favoured just for containing more words.
+    """
+    if not documents:
+        return []
+    counts = [Counter(tokens) for tokens in documents]
+    average_length = sum(len(tokens) for tokens in documents) / len(documents) or 1.0
+    scores = [0.0] * len(documents)
+    for term in set(query_tokens):
+        frequency = sum(term in count for count in counts)
+        idf = math.log(1 + (len(documents) - frequency + 0.5) / (frequency + 0.5))
+        for index, count in enumerate(counts):
+            if term in count:
+                length_norm = 1 - BM25_B + BM25_B * len(documents[index]) / average_length
+                scores[index] += idf * count[term] * (BM25_K1 + 1) / (count[term] + BM25_K1 * length_norm)
+    return scores
+
+
+def reciprocal_rank_fusion(rankings: list[list[int]], size: int) -> list[float]:
+    """Combine rankings of item indexes into one score per item.
+
+    Only positions are used, so scores on different scales need no weighting.
+    An item missing from a ranking gets nothing from it.
+    """
+    scores = [0.0] * size
+    for ranking in rankings:
+        for rank, index in enumerate(ranking, start=1):
+            scores[index] += 1 / (RRF_K + rank)
+    return scores
+
+
 def cosine_similarity_score(query_embedding: list[float], chunk_embedding: list[float]) -> float:
     """Compute cosine similarity between query and chunk embeddings."""
     query_vec = np.array(query_embedding).reshape(1, -1)
@@ -166,10 +207,26 @@ class RetrievalService:
         chunk_embeddings = self.embedding_service.embed([chunk["content"] for chunk in chunks])
         return [cosine_similarity_score(query_embedding, embedding) for embedding in chunk_embeddings]
 
+    def _bm25_scores(self, question: str, chunks: list[dict[str, Any]]) -> list[float]:
+        """Score each chunk against the question with BM25."""
+        query_tokens = text_tokens(question, remove_stopwords=True) or text_tokens(question)
+        return bm25_scores(query_tokens, [text_tokens(chunk["content"]) for chunk in chunks])
+
+    def _rrf_scores(self, question: str, chunks: list[dict[str, Any]]) -> list[float]:
+        """Fuse the semantic and BM25 rankings of every chunk."""
+        rankings = []
+        for scores in (self._semantic_scores(question, chunks), self._bm25_scores(question, chunks)):
+            # A chunk scoring 0 or less matches nothing, so it has no rank to contribute.
+            matching = [index for index, score in enumerate(scores) if score > 0]
+            rankings.append(sorted(matching, key=lambda index: scores[index], reverse=True))
+        return reciprocal_rank_fusion(rankings, len(chunks))
+
     def rank_chunks(self, question: str, method: str = "hybrid") -> list[dict[str, Any]]:
         """Return every chunk with its score, best first.
 
-        Methods: "semantic", "keyword", or "hybrid" (80% semantic, 20% keyword).
+        Methods: "semantic", "keyword", "hybrid" (80% semantic, 20% keyword),
+        "bm25", or "rrf" (semantic and BM25 combined by reciprocal rank fusion).
+        Scores are only comparable within one method.
         Embedding errors are raised, so an evaluation can never silently
         measure a fallback instead of the method it asked for.
         """
@@ -185,6 +242,10 @@ class RetrievalService:
             scores = self._semantic_scores(question, chunks)
         elif method == "keyword":
             scores = self._keyword_scores(question, chunks)
+        elif method == "bm25":
+            scores = self._bm25_scores(question, chunks)
+        elif method == "rrf":
+            scores = self._rrf_scores(question, chunks)
         else:
             keyword_scores = self._keyword_scores(question, chunks)
             semantic_scores = self._semantic_scores(question, chunks)
@@ -198,16 +259,19 @@ class RetrievalService:
         return ranked
 
     def search_semantic(self, question: str) -> dict[str, Any]:
-        """Search documents using hybrid semantic + keyword retrieval."""
-        try:
-            ranked = self.rank_chunks(question, method="hybrid")
-        except Exception:
-            # Keep serving keyword results, but never degrade silently.
-            logger.exception("Semantic scoring failed; falling back to keyword-only retrieval.")
-            ranked = self.rank_chunks(question, method="keyword")
+        """Return the top chunks, combining semantic and BM25 rankings.
 
-        top_matches = [match for match in ranked if match["score"] >= 0.1][:3] or ranked[:3]
-        confidence = float(top_matches[0]["score"]) if top_matches else 0.0
+        Confidence is the best chunk's embedding similarity, because fused
+        scores only express rank. It is 0 when embeddings are unavailable.
+        """
+        try:
+            top_matches = self.rank_chunks(question, method="rrf")[:3]
+            confidence = max(self._semantic_scores(question, top_matches[:1])[0], 0.0) if top_matches else 0.0
+        except Exception:
+            # Keep serving lexical results, but never degrade silently.
+            logger.exception("Semantic scoring failed; falling back to BM25-only retrieval.")
+            top_matches = self.rank_chunks(question, method="bm25")[:3]
+            confidence = 0.0
 
         for match in top_matches:
             answer_text = truncate_answer(match["content"], max_chars=1200)

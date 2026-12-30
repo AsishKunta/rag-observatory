@@ -1,0 +1,268 @@
+{
+  "questions": [
+    {
+      "id": "d01",
+      "question": "Can I change the page size of an SQLite database that is already in WAL mode?",
+      "answerable": true,
+      "expected_answer": "No. Switch to a rollback journal mode first.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "It is not possible to change the page_size after entering WAL mode"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d02",
+      "question": "What does the journal_mode pragma return when switching to WAL succeeds?",
+      "answerable": true,
+      "expected_answer": "The string \"wal\".",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "On success, the pragma will return the string \"wal\"."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d03",
+      "question": "What information does a super-journal hold?",
+      "answerable": true,
+      "expected_answer": "The names of the rollback journals of each attached database.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "the super-journal contains the names of the individual database rollback journals for each of the ATTACHed databases."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d04",
+      "question": "Why is NFS a bad place to keep an SQLite database?",
+      "answerable": true,
+      "expected_answer": "POSIX advisory locking is buggy or missing on many NFS implementations.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "One should note that POSIX advisory locking is known to be buggy or even unimplemented on many NFS implementations"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d05",
+      "question": "Are file descriptors shared between Python interpreters in one process?",
+      "answerable": true,
+      "expected_answer": "Yes, along with other process-global resources.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0684.txt",
+            "passage": "First of all, some process-global resources (e.g. memory, file descriptors, environment variables) are shared."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d06",
+      "question": "Which public projects already use multiple Python interpreters?",
+      "answerable": true,
+      "expected_answer": "mod_wsgi, OpenStack Ceph, JEP and Kodi.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0684.txt",
+            "passage": "Here are some of the public projects using the feature currently: * `mod_wsgi <https://github.com/GrahamDumpleton/mod_wsgi>`_ * `OpenStack Ceph"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d07",
+      "question": "What does setting PYTHONGIL=1 do?",
+      "answerable": true,
+      "expected_answer": "It forces the GIL to be enabled.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "Setting ``PYTHONGIL=1``, forces the GIL to be enabled."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d08",
+      "question": "Roughly how many lines of CPython code does the no-GIL reference implementation change?",
+      "answerable": true,
+      "expected_answer": "About 15,000, plus about 15,000 for mimalloc.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "The reference implementation changes approximately 15,000 lines of code in CPython"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d09",
+      "question": "Where are CPython's free lists stored in the no-GIL proposal?",
+      "answerable": true,
+      "expected_answer": "In PyThreadState.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "These free lists are moved to ``PyThreadState`` from per-interpreter state."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d10",
+      "question": "How many deployment models does NIST define for cloud computing?",
+      "answerable": true,
+      "expected_answer": "Four.",
+      "evidence": [
+        [
+          {
+            "source": "nist-sp800-145.txt",
+            "passage": "This cloud model is composed of five essential characteristics, three service models, and four deployment models."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d11",
+      "question": "What is a hybrid cloud?",
+      "answerable": true,
+      "expected_answer": "A composition of two or more distinct cloud infrastructures bound together by technology that enables portability.",
+      "evidence": [
+        [
+          {
+            "source": "nist-sp800-145.txt",
+            "passage": "The cloud infrastructure is a composition of two or more distinct cloud infrastructures (private, community, or public) that remain unique entities"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d12",
+      "question": "How can an enterprise reduce the risk of a denial-of-service attack on its zero trust policy components?",
+      "answerable": true,
+      "expected_answer": "Run policy enforcement in a secured cloud environment or replicate it in several locations.",
+      "evidence": [
+        [
+          {
+            "source": "nist-sp800-207.txt",
+            "passage": "Enterprises can mitigate this threat by having the policy enforcement reside in a properly secured cloud environment or be replicated in several locations"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "d13",
+      "question": "What is SQLite's default busy timeout in milliseconds?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "No busy timeout value is given.",
+      "evidence": []
+    },
+    {
+      "id": "d14",
+      "question": "How many WAL transactions per second can SQLite handle on an NVMe drive?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "No throughput figures are given.",
+      "evidence": []
+    },
+    {
+      "id": "d15",
+      "question": "How do I create a full-text search index in SQLite?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "Full-text search is not covered.",
+      "evidence": []
+    },
+    {
+      "id": "d16",
+      "question": "How do I replicate an SQLite database to a second server?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "Replication of SQLite is not covered.",
+      "evidence": []
+    },
+    {
+      "id": "d17",
+      "question": "Does NumPy 2.0 support running in subinterpreters?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "The PEPs do not state whether NumPy 2.0 supports subinterpreters.",
+      "evidence": []
+    },
+    {
+      "id": "d18",
+      "question": "How do I install a free-threaded Python build on Ubuntu?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "No Ubuntu installation steps are given.",
+      "evidence": []
+    },
+    {
+      "id": "d19",
+      "question": "How does Ruby's global lock compare with Python's?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "Ruby's lock is not compared.",
+      "evidence": []
+    },
+    {
+      "id": "d20",
+      "question": "Which cloud provider does NIST recommend for federal agencies?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "No provider is recommended.",
+      "evidence": []
+    },
+    {
+      "id": "d21",
+      "question": "Which TCP port does the policy administrator use to reach a policy enforcement point?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "No port is specified.",
+      "evidence": []
+    },
+    {
+      "id": "d22",
+      "question": "What percentage of enterprises have adopted zero trust?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "No adoption figures are given.",
+      "evidence": []
+    },
+    {
+      "id": "d23",
+      "question": "How should encryption keys be rotated in a public cloud?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "Key rotation is not covered.",
+      "evidence": []
+    },
+    {
+      "id": "d24",
+      "question": "What is the maximum number of virtual machines in a community cloud?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "No such limit is given.",
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,558 @@
+{
+  "questions": [
+    {
+      "id": "q01",
+      "question": "How large does the write-ahead log get before SQLite checkpoints it automatically by default?",
+      "answerable": true,
+      "expected_answer": "1000 pages (about 4 MB).",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "By default, SQLite does a checkpoint automatically when a statement finishes successfully (when sqlite3_step() returns SQLITE_DONE) and the WAL file is 1000 pages or larger."
+          },
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "The default strategy is to allow successive write transactions to grow the WAL until the WAL becomes about 1000 pages in size, then to run a checkpoint operation for each subsequent COMMIT"
+          },
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "The default strategy is to run a checkpoint once the WAL reaches 1000 pages"
+          },
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "By default, SQLite will automatically checkpoint whenever either a DML statment that is outside of a transaction or a COMMIT that completes a transaction finishes with a result of SQLITE_DONE and the WAL file is 1000 pages or more in size."
+          },
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "new content is appended to the WAL file until the WAL file accumulates about 1000 pages (and is thus about 4MB in size) at which point a checkpoint is automatically run"
+          },
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "In its default configuration, SQLite will checkpoint the WAL file at the conclusion of any transaction when the WAL file is more than 1000 pages long."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "My database always has at least one active reader and the WAL file keeps growing. How can I avoid that?",
+      "answerable": true,
+      "expected_answer": "Make sure there are \"reader gaps\", times when nothing is reading, and checkpoint during them. RESTART or TRUNCATE checkpoints are another option, though readers may block.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "This scenario can be avoided by ensuring that there are \"reader gaps\": times when no processes are reading from the database and that checkpoints are attempted during those times."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "Which checkpoint style does SQLite use by default, and is it guaranteed to finish?",
+      "answerable": true,
+      "expected_answer": "PASSIVE. It is not guaranteed to finish if there are concurrent readers or writers.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "The default checkpoint style is PASSIVE, which does as much work as it can without interfering with other database connections, and which might not run to completion if there are concurrent readers or writers."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "Do I need to turn on WAL mode again every time I reopen a database?",
+      "answerable": true,
+      "expected_answer": "No. WAL mode is persistent, unlike the other journaling modes.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "Unlike the other journaling modes, PRAGMA journal_mode=WAL is persistent. If a process sets WAL mode, then closes and reopens the database, the database will come back in WAL mode."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "Why must every program using a WAL-mode database run on the same machine?",
+      "answerable": true,
+      "expected_answer": "WAL needs all processes to share a small amount of memory (the wal-index), which separate hosts cannot do.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "This is because WAL requires all processes to share a small amount of memory and processes on separate host machines obviously cannot share memory with each other."
+          },
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "the use of shared memory means that all readers must exist on the same machine. This is why the write-ahead log implementation will not work on a network filesystem."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "What is the safe way to get rid of a leftover -wal file?",
+      "answerable": true,
+      "expected_answer": "Open the database with sqlite3_open(), then immediately close it with sqlite3_close().",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "The only safe way to remove a WAL file is to open the database file using one of the sqlite3_open() interfaces then immediately close the database using sqlite3_close()."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "Why doesn't SQLite keep the wal-index in /dev/shm?",
+      "answerable": true,
+      "expected_answer": "Processes with a different root directory (via chroot) would see different files and use different shared memory, corrupting the database.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-wal.txt",
+            "passage": "processes with a different root directory (changed via chroot) will see different files and hence use different shared memory areas, leading to database corruption."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "How does a RESERVED lock differ from a PENDING lock in SQLite?",
+      "answerable": true,
+      "expected_answer": "New SHARED locks can still be acquired while a RESERVED lock is held, but not while a PENDING lock is active.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "RESERVED differs from PENDING in that new SHARED locks can be acquired while there is a RESERVED lock."
+          },
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "No new SHARED locks are permitted against the database if a PENDING lock is active, though existing SHARED locks are allowed to continue."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "When a transaction spans several attached SQLite databases in rollback mode, at what exact moment is it committed?",
+      "answerable": true,
+      "expected_answer": "When the super-journal file is deleted.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "Delete the super-journal file. This is the instant when the changes are committed."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "How big must a rollback journal be before it can count as hot?",
+      "answerable": true,
+      "expected_answer": "Larger than 512 bytes. The other hot-journal conditions must also hold.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "It exists, and Its size is greater than 512 bytes, and The journal header is non-zero and well-formed"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q11",
+      "question": "Which locks does BEGIN TRANSACTION take in SQLite?",
+      "answerable": true,
+      "expected_answer": "None. A SHARED lock comes with the first SELECT, and a RESERVED lock with the first INSERT, UPDATE or DELETE.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "Note that the BEGIN command does not acquire any locks on the database. After a BEGIN command, a SHARED lock will be acquired when the first SELECT statement is executed."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q12",
+      "question": "Why is it risky to open an SQLite database through a symlink?",
+      "answerable": true,
+      "expected_answer": "If it is reopened under a different alias from the one used to create the journal, a hot journal will not be found and changes will not be rolled back.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "If the database file has aliases (hard or soft links) and the file is opened by a different alias than the one used to create the journal, then the journal will not be found."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q13",
+      "question": "How does SQLite 3 stop a steady stream of readers from blocking a writer forever?",
+      "answerable": true,
+      "expected_answer": "The writer takes a PENDING lock, which lets existing readers finish but keeps new ones out.",
+      "evidence": [
+        [
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "The PENDING lock allows existing readers to continue but prevents new readers from connecting to the database."
+          },
+          {
+            "source": "sqlite-locking.txt",
+            "passage": "when a process wants to write a busy database, it can set a PENDING lock which will prevent new readers from coming in."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q14",
+      "question": "What happens when own_gil is false for a new Python interpreter?",
+      "answerable": true,
+      "expected_answer": "It uses the main interpreter's lock, the legacy behavior where all interpreters share one GIL.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0684.txt",
+            "passage": "then the new interpreter will use the main interpreter's lock. This is the legacy (pre-3.12) behavior in CPython, where all interpreters share a single GIL."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q15",
+      "question": "Which exception is raised when a subinterpreter with strict extension checking imports an incompatible extension module?",
+      "answerable": true,
+      "expected_answer": "ImportError.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0684.txt",
+            "passage": "If an incompatible extension is imported and the current \"PyInterpreterState.strict_extension_compat\" value is ``true`` then the import system will raise ``ImportError``."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q16",
+      "question": "Which fields does the per-interpreter GIL proposal add to PyInterpreterConfig?",
+      "answerable": true,
+      "expected_answer": "own_gil and strict_extensions_compat.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0684.txt",
+            "passage": "We will add two new fields to ``PyInterpreterConfig``: * ``int own_gil`` * ``int strict_extensions_compat``"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q17",
+      "question": "How can I temporarily import an extension that hasn't declared support for multiple interpreters?",
+      "answerable": true,
+      "expected_answer": "Use the importlib.util.allow_all_extensions() context manager.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0684.txt",
+            "passage": "We will address this by adding a context manager to temporarily disable the check on multiple interpreter support: ``importlib.util.allow_all_extensions()``."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q18",
+      "question": "How do the per-interpreter GIL and no-GIL proposals differ in what they do with CPython's default small-object allocator?",
+      "answerable": true,
+      "expected_answer": "PEP 684 keeps it but moves its state into PyInterpreterState. PEP 703 replaces pymalloc with mimalloc.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0684.txt",
+            "passage": "move the state of the default object allocator (AKA \"small block\" allocator) to ``PyInterpreterState``"
+          },
+          {
+            "source": "pep-0684.txt",
+            "passage": "The simplest solution is to move the global state of the internal \"small block\" allocator to ``PyInterpreterState``"
+          }
+        ],
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "This PEP proposes replacing pymalloc with mimalloc, a general-purpose thread-safe allocator with good performance, including for small allocations."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q19",
+      "question": "How much slower are single-threaded programs on Intel Skylake when CPython is built without the GIL?",
+      "answerable": true,
+      "expected_answer": "6% on pyperformance 1.0.6.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "* - - Intel Skylake - AMD Zen 3 * - One thread - 6% - 5% * - Multiple threads - 8% - 7%"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q20",
+      "question": "What letter is added to the ABI tag of a --disable-gil CPython build?",
+      "answerable": true,
+      "expected_answer": "\"t\", for threading.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "The ABI tag will include the letter \"t\" (for \"threading\")."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q21",
+      "question": "What three techniques make reference counting thread-safe and scalable without the GIL?",
+      "answerable": true,
+      "expected_answer": "Biased reference counting, immortalization and a limited form of deferred reference counting.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "The first is a switch from plain non-atomic reference counting to biased reference counting, which is a thread-safe reference counting technique with lower execution overhead than plain atomic reference counting. The other two techniques are immortalization and a limited form of deferred reference counting"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q22",
+      "question": "Why does the no-GIL garbage collector use only one generation?",
+      "answerable": true,
+      "expected_answer": "To reduce the impact of stop-the-world pauses, which frequent young-generation collections would make worse in multithreaded programs.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "The primary reason for this change is to reduce the impact of the stop-the-world pauses in multithreaded applications."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q23",
+      "question": "How is an object marked as immortal in the no-GIL proposal?",
+      "answerable": true,
+      "expected_answer": "Its local reference count field, ob_ref_local, is set to UINT32_MAX.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "These objects are marked as immortal by setting the local reference count field (``ob_ref_local``) to ``UINT32_MAX``."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q24",
+      "question": "How many times are all threads paused during one garbage collection without the GIL?",
+      "answerable": true,
+      "expected_answer": "Twice, once for each cycle-detection pass.",
+      "evidence": [
+        [
+          {
+            "source": "pep-0703.txt",
+            "passage": "Consequently, this requires two stop-the-world pauses when running the garbage collector without the GIL."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q25",
+      "question": "According to NIST, how much cloud capacity appears to be available to a consumer?",
+      "answerable": true,
+      "expected_answer": "It often appears unlimited, and can be obtained in any quantity at any time.",
+      "evidence": [
+        [
+          {
+            "source": "nist-sp800-145.txt",
+            "passage": "To the consumer, the capabilities available for provisioning often appear to be unlimited and can be appropriated in any quantity at any time."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q26",
+      "question": "Does the customer control the operating system in PaaS, and in IaaS?",
+      "answerable": true,
+      "expected_answer": "Not in PaaS, but yes in IaaS.",
+      "evidence": [
+        [
+          {
+            "source": "nist-sp800-145.txt",
+            "passage": "The consumer does not manage or control the underlying cloud infrastructure including network, servers, operating systems, or storage, but has control over the deployed applications and possibly configuration settings for the application-hosting environment."
+          }
+        ],
+        [
+          {
+            "source": "nist-sp800-145.txt",
+            "passage": "The consumer does not manage or control the underlying cloud infrastructure but has control over operating systems, storage, and deployed applications;"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q27",
+      "question": "What do we call a cloud reserved for several organizations that share the same compliance concerns?",
+      "answerable": true,
+      "expected_answer": "A community cloud.",
+      "evidence": [
+        [
+          {
+            "source": "nist-sp800-145.txt",
+            "passage": "The cloud infrastructure is provisioned for exclusive use by a specific community of consumers from organizations that have shared concerns (e.g., mission, security requirements, policy , and compliance considerations )."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q28",
+      "question": "In a zero trust architecture, which component decides on access and which one carries out the decision?",
+      "answerable": true,
+      "expected_answer": "The policy engine decides and logs the decision. The policy administrator executes it.",
+      "evidence": [
+        [
+          {
+            "source": "nist-sp800-207.txt",
+            "passage": "The policy engine makes and logs the decision (as approved, or denied), and the policy administrator executes the decision."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q29",
+      "question": "In NIST's airport example, what does the boarding area represent?",
+      "answerable": true,
+      "expected_answer": "The implicit trust zone.",
+      "evidence": [
+        [
+          {
+            "source": "nist-sp800-207.txt",
+            "passage": "In this model, the implicit trust zone is the boarding area."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q30",
+      "question": "How can a company detect attackers in network traffic it cannot decrypt?",
+      "answerable": true,
+      "expected_answer": "Collect metadata, such as source and destination addresses, and analyze the traffic with machine learning.",
+      "evidence": [
+        [
+          {
+            "source": "nist-sp800-207.txt",
+            "passage": "The enterprise can collect metadata (e.g., source and destination addresses, etc.) about"
+          }
+        ],
+        [
+          {
+            "source": "nist-sp800-207.txt",
+            "passage": "Machine learning techniques [Anderson] can be used to analyze traffic that cannot be decrypted and examined."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q31",
+      "question": "What is the maximum size of an SQLite database file?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "The SQLite documents cover WAL and locking but give no maximum database size.",
+      "evidence": []
+    },
+    {
+      "id": "q32",
+      "question": "How do I use BEGIN CONCURRENT to let several SQLite writers run at once?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "BEGIN CONCURRENT is never mentioned. The WAL document only says there can be one writer at a time.",
+      "evidence": []
+    },
+    {
+      "id": "q33",
+      "question": "Which cipher does SQLite use to encrypt the WAL file?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "Encryption is not discussed in either SQLite document.",
+      "evidence": []
+    },
+    {
+      "id": "q34",
+      "question": "How many megabytes of memory does each subinterpreter need in Python 3.12?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "PEP 684 discusses isolation and allocators but gives no memory figure per interpreter.",
+      "evidence": []
+    },
+    {
+      "id": "q35",
+      "question": "What is the overhead of a --disable-gil build on an Apple M1 processor?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "PEP 703 gives figures only for Intel Skylake and AMD Zen 3.",
+      "evidence": []
+    },
+    {
+      "id": "q36",
+      "question": "Which popular PyPI packages already ship wheels for free-threaded Python?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "PEP 703 discusses distribution but does not list packages that ship such wheels.",
+      "evidence": []
+    },
+    {
+      "id": "q37",
+      "question": "What monthly uptime percentage does NIST require from a cloud provider?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "SP 800-145 defines cloud computing and sets no availability requirement.",
+      "evidence": []
+    },
+    {
+      "id": "q38",
+      "question": "How much does a zero trust migration cost for a company with 500 employees?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "SP 800-207 gives no migration cost figures.",
+      "evidence": []
+    },
+    {
+      "id": "q39",
+      "question": "How do I write a Kubernetes NetworkPolicy that acts as a policy enforcement point?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "SP 800-207 describes enforcement points in general and never mentions Kubernetes.",
+      "evidence": []
+    },
+    {
+      "id": "q40",
+      "question": "How does the asyncio event loop schedule tasks when the GIL is disabled?",
+      "answerable": false,
+      "expected_answer": "I don't know",
+      "why_unanswerable": "Neither PEP discusses asyncio.",
+      "evidence": []
+    }
+  ]
+}

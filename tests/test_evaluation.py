@@ -101,6 +101,21 @@ class RankChunksTests(CorpusTestCase):
                 result = self.service.search_semantic("java memory")
 
         self.assertEqual(result["matches"][0]["source"], "java.txt")
+        self.assertEqual(result["confidence"], 0.0)
+
+    def test_search_uses_rank_fusion_with_similarity_as_confidence(self):
+        result = self.service.search_semantic("java memory")
+        ranked = self.service.rank_chunks("java memory", "rrf")
+
+        self.assertEqual([m["score"] for m in result["matches"]], [c["score"] for c in ranked])
+        self.assertAlmostEqual(result["confidence"], 1.0)
+
+    def test_bm25_and_rrf_rank_the_matching_document_first(self):
+        for method in ("bm25", "rrf"):
+            with self.subTest(method=method):
+                ranked = self.service.rank_chunks("java memory", method)
+                self.assertEqual(ranked[0]["source"], "java.txt")
+                self.assertEqual(len(ranked), 2)
 
     def test_unknown_method_is_rejected(self):
         with self.assertRaises(ValueError):

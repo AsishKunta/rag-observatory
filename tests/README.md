@@ -19,3 +19,4 @@ and do not require Ollama.
 | `test_embedding_service.py` | Cache correctness: input order, mixed cached/new batches, no re-encoding, de-duplication |
 | `test_document_service.py` | Upload safety: path-traversal filenames, non-PDF names and content, files staying inside the upload directory |
 | `test_retrieval_service.py` | Chunking bounds and coverage; hybrid ranking; regression for semantic search after a new document upload |
+| `test_llm_service.py` | Ollama availability is re-checked on every request, so starting or stopping it needs no backend restart |

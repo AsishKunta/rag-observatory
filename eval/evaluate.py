@@ -32,7 +32,7 @@ sys.path.insert(0, str(EVAL_DIR.parent / "backend"))
 from app.config.settings import settings  # noqa: E402
 from app.services.retrieval_service import RetrievalService, clean_text  # noqa: E402
 
-BASELINES = ["semantic", "hybrid"]
+METHODS = ["semantic", "hybrid", "bm25", "rrf"]
 RECALL_K = 3
 MRR_K = 10
 MIN_COVERAGE = 0.5
@@ -157,7 +157,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--questions", type=Path, default=EVAL_DIR / "questions.json")
     parser.add_argument("--corpus", type=Path, default=EVAL_DIR / "corpus")
-    parser.add_argument("--methods", nargs="+", default=BASELINES)
+    parser.add_argument("--methods", nargs="+", default=METHODS)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--check", action="store_true", help="validate the questions without measuring")

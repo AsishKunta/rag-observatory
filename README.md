@@ -22,7 +22,7 @@ The platform processes uploaded documents, retrieves relevant context using embe
 
 - PDF document ingestion and preprocessing
 - Semantic retrieval using sentence-transformers embeddings
-- Hybrid retrieval (semantic + keyword scoring)
+- Hybrid retrieval (semantic + BM25, combined with reciprocal rank fusion)
 - Grounded answer generation using Ollama
 - Confidence-based retrieval metadata
 - Modular service-oriented architecture
@@ -57,7 +57,9 @@ Chunk Content
 ↓
 Generate Embeddings
 ↓
-Semantic Retrieval
+Semantic + BM25 Retrieval
+↓
+Rank Fusion
 ↓
 Context Assembly
 ↓
@@ -179,7 +181,7 @@ python -m pytest tests -v
 
 The suite covers embedding-cache correctness, upload safety (path traversal and
 PDF validation), chunking, hybrid retrieval ranking, and Ollama availability
-checks. It uses a deterministic
+checks, and the evaluation metrics. It uses a deterministic
 fake embedding model, so no model download or Ollama is needed. See
 [`tests/README.md`](tests/README.md).
 
@@ -188,7 +190,7 @@ fake embedding model, so no model download or Ollama is needed. See
 ## Notes
 
 - Built with FastAPI and modular service architecture.
-- Retrieval combines embeddings and hybrid scoring.
+- Retrieval combines embeddings and BM25. See [`eval/README.md`](eval/README.md) for measured results.
 - Local LLM generation uses Ollama for grounded responses.
 - Designed for future extensions including citations, evaluation, observability, and deployment.
 
@@ -204,6 +206,6 @@ Completed:
 - ✅ Grounded LLM generation
 - ✅ Automated tests and CI
 - ⬜ Citation enforcement
-- ⬜ Evaluation metrics
+- ✅ Retrieval evaluation
 - ⬜ Observability
 - ⬜ Deployment

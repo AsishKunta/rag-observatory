@@ -1,0 +1,895 @@
+{
+  "measured_at": "2026-12-30T23:18:05+00:00",
+  "model": "llama3.2",
+  "relevance_cutoff": 0.025,
+  "similarity_cutoff": 0.64,
+  "summary": {
+    "no grading (before)": {
+      "correct_refusals": 7,
+      "unanswerable": 10,
+      "incorrect_refusals": 3,
+      "answerable": 30,
+      "incorrect_refusals_with_passage_retrieved": 1
+    },
+    "score cutoff": {
+      "correct_refusals": 8,
+      "unanswerable": 10,
+      "incorrect_refusals": 7,
+      "answerable": 30,
+      "incorrect_refusals_with_passage_retrieved": 6
+    },
+    "grading step alone": {
+      "correct_refusals": 5,
+      "unanswerable": 10,
+      "incorrect_refusals": 1,
+      "answerable": 30,
+      "incorrect_refusals_with_passage_retrieved": 0
+    },
+    "grading, filtered": {
+      "correct_refusals": 8,
+      "unanswerable": 10,
+      "incorrect_refusals": 6,
+      "answerable": 30,
+      "incorrect_refusals_with_passage_retrieved": 3
+    },
+    "grading, all chunks": {
+      "correct_refusals": 8,
+      "unanswerable": 10,
+      "incorrect_refusals": 4,
+      "answerable": 30,
+      "incorrect_refusals_with_passage_retrieved": 1
+    }
+  },
+  "latency": {
+    "grading_ms_median": 822.8503129994351,
+    "grading_ms_p95": 912.6734590026899,
+    "total_no_grading_ms_median": 1418.8280000016675,
+    "total_filtered_ms_median": 1770.2466460013966,
+    "total_no_grading_ms_p95": 2321.9509580012527,
+    "total_filtered_ms_p95": 2570.7835419962066,
+    "total_all_chunks_ms_median": 2183.007228501083,
+    "total_all_chunks_ms_p95": 2842.2692919957626
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.4252,
+        0.0012,
+        0.0526
+      ],
+      "search_ms": 171.02416700072354,
+      "grading_ms": 762.2507080013747,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1008.0489169995417,
+      "graded_generation_ms": 687.5287090006168,
+      "ungraded_answer": "SQLite will automatically checkpoint when the WAL file is 1000 pages or larger.",
+      "graded_answer": "SQLite will automatically checkpoint when the write-ahead log (WAL) file is 1000 pages or larger.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q02",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.3615,
+        0.0828,
+        0.0296
+      ],
+      "search_ms": 206.6767920005077,
+      "grading_ms": 763.5110830015037,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 2115.274166000745,
+      "graded_generation_ms": 2115.274166000745,
+      "ungraded_answer": "To avoid a growing WAL file, ensure \"reader gaps\" by having times when no processes are reading from the database, allowing checkpoints to complete. During these gaps, checkpoints can pull in the last copy of a page from the WAL prior to a reader's end mark. If no such copy exists, the page is read from the original database file.",
+      "graded_answer": "To avoid a growing WAL file, ensure \"reader gaps\" by having times when no processes are reading from the database, allowing checkpoints to complete. During these gaps, checkpoints can pull in the last copy of a page from the WAL prior to a reader's end mark. If no such copy exists, the page is read from the original database file.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q03",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.6574,
+        0.5032,
+        0.5537
+      ],
+      "search_ms": 212.19308400031878,
+      "grading_ms": 758.1792079981824,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1392.4672499997541,
+      "graded_generation_ms": 1392.4672499997541,
+      "ungraded_answer": "SQLite uses the PASSIVE checkpoint style by default. It is not guaranteed to finish due to its aggressiveness, which may not run to completion if there are concurrent readers or writers.",
+      "graded_answer": "SQLite uses the PASSIVE checkpoint style by default. It is not guaranteed to finish due to its aggressiveness, which may not run to completion if there are concurrent readers or writers.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q04",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.6762,
+        0.2419,
+        0.8262
+      ],
+      "search_ms": 181.00050000066403,
+      "grading_ms": 759.3250419995456,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1566.2515000003623,
+      "graded_generation_ms": 1566.2515000003623,
+      "ungraded_answer": "No, you do not need to turn on WAL mode again every time you reopen a database. The persistence of WAL mode means that if you set it once, the database will remain in WAL mode even after reopening.",
+      "graded_answer": "No, you do not need to turn on WAL mode again every time you reopen a database. The persistence of WAL mode means that if you set it once, the database will remain in WAL mode even after reopening.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q05",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.4944,
+        0.0098,
+        0.0121
+      ],
+      "search_ms": 209.13287499934086,
+      "grading_ms": 761.8699580016255,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1451.707209002052,
+      "graded_generation_ms": 805.4601670010015,
+      "ungraded_answer": "Every program using a WAL-mode database must run on the same machine because WAL requires all processes to share a small amount of memory, which cannot be shared between processes on separate host machines.",
+      "graded_answer": "Every program using a WAL-mode database must run on the same machine because WAL requires shared memory among processes, which cannot be shared over a network filesystem.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q06",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.1833,
+        0.0729,
+        0.0909
+      ],
+      "search_ms": 194.83949999994365,
+      "grading_ms": 822.1862089994829,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1553.75783299678,
+      "graded_generation_ms": 1553.75783299678,
+      "ungraded_answer": "To safely remove a leftover WAL file, open the database file using one of the sqlite3_open() interfaces and immediately close the disk. This ensures that the WAL file is deleted automatically when the last connection to the database closes.",
+      "graded_answer": "To safely remove a leftover WAL file, open the database file using one of the sqlite3_open() interfaces and immediately close the disk. This ensures that the WAL file is deleted automatically when the last connection to the database closes.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q07",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.0456,
+        0.1817,
+        0.2264
+      ],
+      "search_ms": 213.11350000178209,
+      "grading_ms": 821.949291999772,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1751.5465000033146,
+      "graded_generation_ms": 1751.5465000033146,
+      "ungraded_answer": "SQLite does not keep the wal-index in /dev/shm because early implementations of WAL mode stored the wal-index in volatile shared-memory, which would cause issues when processes with a different root directory (changed via chroot) would see different files.",
+      "graded_answer": "SQLite does not keep the wal-index in /dev/shm because early implementations of WAL mode stored the wal-index in volatile shared-memory, which would cause issues when processes with a different root directory (changed via chroot) would see different files.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q08",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.0314,
+        0.0815,
+        0.3671
+      ],
+      "search_ms": 208.84716699947603,
+      "grading_ms": 817.5256249996892,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1523.1048340028792,
+      "graded_generation_ms": 1523.1048340028792,
+      "ungraded_answer": "A RESERVED lock and a PENDING lock differ in that new SHARED locks can be acquired while there is a RESERVED lock, whereas a PENDING lock prevents new SHARED locks from being acquired.",
+      "graded_answer": "A RESERVED lock and a PENDING lock differ in that new SHARED locks can be acquired while there is a RESERVED lock, whereas a PENDING lock prevents new SHARED locks from being acquired.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q09",
+      "answerable": true,
+      "passage_retrieved": false,
+      "grades": [
+        0.029,
+        0.0094,
+        0.0019
+      ],
+      "search_ms": 194.59641600042232,
+      "grading_ms": 818.6832090032112,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 911.6681250015972,
+      "graded_generation_ms": 350.40529199977755,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q10",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.0167,
+        0.0321,
+        0.1751
+      ],
+      "search_ms": 207.1118749991001,
+      "grading_ms": 759.6350829990115,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 870.4220420004276,
+      "graded_generation_ms": 679.0677079989109,
+      "ungraded_answer": "A rollback journal must be greater than 512 bytes in size to be considered hot.",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": false,
+      "filtered_refused": true,
+      "gated_refused": false
+    },
+    {
+      "id": "q11",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.3355,
+        0.0109,
+        0.0016
+      ],
+      "search_ms": 211.2617089987907,
+      "grading_ms": 770.6223329987552,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 827.934583001479,
+      "graded_generation_ms": 286.1362920011743,
+      "ungraded_answer": "BEGIN TRANSACTION takes a SHARED lock when the first SELECT statement is executed.",
+      "graded_answer": "BEGIN TRANSACTION does not acquire any locks on the database.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q12",
+      "answerable": true,
+      "passage_retrieved": false,
+      "grades": [
+        0.031,
+        0.0023,
+        0.0125
+      ],
+      "search_ms": 193.46287499865866,
+      "grading_ms": 827.4444160015264,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 2601.601082998968,
+      "graded_generation_ms": 1442.7799169970967,
+      "ungraded_answer": "Opening an SQLite database through a symlink is risky because it can cause the database to be read in an inconsistent state. When a process reads from a database file, SQLite checks for a hot journal (the WAL file) and rolls it back before reading the file. If the database is opened through a symlink, the WAL file may not be present or may be in a different location, leading to an inconsistent state. This can result in data corruption or errors.",
+      "graded_answer": "Opening an SQLite database through a symlink can be risky because older versions of SQLite (prior to version 3.7.0) may not be able to correctly handle the increased file format version numbers (bytes 18 and 19 in the database header) used in WAL mode, potentially leading to errors or corruption.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q13",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.3083,
+        0.0671,
+        0.1673
+      ],
+      "search_ms": 246.9133749982575,
+      "grading_ms": 820.2238340018084,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1439.4362910024938,
+      "graded_generation_ms": 1439.4362910024938,
+      "ungraded_answer": "SQLite 3 stops a steady stream of readers from blocking a writer forever by using the PENDING lock, which allows existing readers to continue but prevents new readers from connecting to the database, thereby preventing writer starvation.",
+      "graded_answer": "SQLite 3 stops a steady stream of readers from blocking a writer forever by using the PENDING lock, which allows existing readers to continue but prevents new readers from connecting to the database, thereby preventing writer starvation.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q14",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.3628,
+        0.1845,
+        0.349
+      ],
+      "search_ms": 194.0906250019907,
+      "grading_ms": 837.2302499992657,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1463.0637080008455,
+      "graded_generation_ms": 1463.0637080008455,
+      "ungraded_answer": "When `own_gil` is `False` for a new Python interpreter, it will use the main interpreter's lock, effectively sharing the Global Interpreter Lock (GIL).",
+      "graded_answer": "When `own_gil` is `False` for a new Python interpreter, it will use the main interpreter's lock, effectively sharing the Global Interpreter Lock (GIL).",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q15",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.2802,
+        0.6499,
+        0.0151
+      ],
+      "search_ms": 232.74400000082096,
+      "grading_ms": 726.1194580023584,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 630.3443750002771,
+      "graded_generation_ms": 507.5450420008565,
+      "ungraded_answer": "ImportError.",
+      "graded_answer": "The exception raised when a subinterpreter with strict extension checking imports an incompatible extension module is `ImportError`.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q16",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.0409,
+        0.2631,
+        0.1048
+      ],
+      "search_ms": 205.97620800253935,
+      "grading_ms": 839.5429589982086,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1329.3639160001476,
+      "graded_generation_ms": 1329.3639160001476,
+      "ungraded_answer": "The per-interpreter GIL proposal adds two new fields to `PyInterpreterConfig`:\n\n1. `int own_gil`\n2. `int strict_extensions_compat`",
+      "graded_answer": "The per-interpreter GIL proposal adds two new fields to `PyInterpreterConfig`:\n\n1. `int own_gil`\n2. `int strict_extensions_compat`",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q17",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.1121,
+        0.0512,
+        0.6013
+      ],
+      "search_ms": 196.23033300013049,
+      "grading_ms": 783.0141670019657,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1240.3625000006286,
+      "graded_generation_ms": 1240.3625000006286,
+      "ungraded_answer": "To temporarily import an extension that hasn't declared support for multiple interpreters, you can use the `importlib.util.allow_all_extensions()` context manager.",
+      "graded_answer": "To temporarily import an extension that hasn't declared support for multiple interpreters, you can use the `importlib.util.allow_all_extensions()` context manager.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q18",
+      "answerable": true,
+      "passage_retrieved": false,
+      "grades": [
+        0.0257,
+        0.0216,
+        0.0245
+      ],
+      "search_ms": 212.49762499792268,
+      "grading_ms": 841.6767499984417,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 997.3503330002131,
+      "graded_generation_ms": 350.8745830004045,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q19",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.2645,
+        0.0322,
+        0.0795
+      ],
+      "search_ms": 194.4325000004028,
+      "grading_ms": 841.431000000739,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1271.6109159991902,
+      "graded_generation_ms": 1271.6109159991902,
+      "ungraded_answer": "Single-threaded programs on Intel Skylake are 2% slower when CPython is built without the GIL compared to Python builds with the GIL.",
+      "graded_answer": "Single-threaded programs on Intel Skylake are 2% slower when CPython is built without the GIL compared to Python builds with the GIL.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q20",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.409,
+        0.0416,
+        0.033
+      ],
+      "search_ms": 193.74087500182213,
+      "grading_ms": 912.6734590026899,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1340.0860830006422,
+      "graded_generation_ms": 1340.0860830006422,
+      "ungraded_answer": "The letter added to the ABI tag of a --disable-gil CPython build is \"t\" (for \"threading\").",
+      "graded_answer": "The letter added to the ABI tag of a --disable-gil CPython build is \"t\" (for \"threading\").",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q21",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.0254,
+        0.0124,
+        0.0045
+      ],
+      "search_ms": 197.45995799894445,
+      "grading_ms": 682.2183750009572,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1351.2915419996716,
+      "graded_generation_ms": 351.4632500009611,
+      "ungraded_answer": "The three techniques that make reference counting thread-safe and scalable without the GIL are:\n\n1. Biased reference counting\n2. Immortalization\n3. Deferred reference counting",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": false,
+      "filtered_refused": true,
+      "gated_refused": false
+    },
+    {
+      "id": "q22",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.638,
+        0.6857,
+        0.0078
+      ],
+      "search_ms": 212.58983300140244,
+      "grading_ms": 805.1152919979359,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1118.9452500002517,
+      "graded_generation_ms": 868.6659590021009,
+      "ungraded_answer": "The no-GIL garbage collector uses only one generation because it reduces the impact of stop-the-world pauses in multithreaded applications.",
+      "graded_answer": "The no-GIL garbage collector uses only one generation because frequent cyclic garbage collection in the young generation would cause more stop-the-world pauses in multithreaded applications, which is undesirable.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q23",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.0569,
+        0.2819,
+        0.0629
+      ],
+      "search_ms": 191.70133299849113,
+      "grading_ms": 856.732666001335,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 1097.9734579996148,
+      "graded_generation_ms": 1097.9734579996148,
+      "ungraded_answer": "Objects are marked as immortal by setting the local reference count field (`ob_ref_local`) to `UINT32_MAX`.",
+      "graded_answer": "Objects are marked as immortal by setting the local reference count field (`ob_ref_local`) to `UINT32_MAX`.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q24",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.1731,
+        0.2585,
+        0.4385
+      ],
+      "search_ms": 197.02554199830047,
+      "grading_ms": 737.1592499985127,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 617.9933330022322,
+      "graded_generation_ms": 617.9933330022322,
+      "ungraded_answer": "Two.",
+      "graded_answer": "Two.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q25",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.0334,
+        0.0065,
+        0.0066
+      ],
+      "search_ms": 195.1722499979951,
+      "grading_ms": 858.1709589998354,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 829.6405000000959,
+      "graded_generation_ms": 352.7030420009396,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q26",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.3146,
+        0.177,
+        0.2443
+      ],
+      "search_ms": 202.11987500078976,
+      "grading_ms": 795.9054170023592,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 1298.527874998399,
+      "graded_generation_ms": 1298.527874998399,
+      "ungraded_answer": "In Platform as a Service (PaaS), the customer does not control the operating system.\n\nIn Infrastructure as a Service (IaaS), the customer does control the operating system.",
+      "graded_answer": "In Platform as a Service (PaaS), the customer does not control the operating system.\n\nIn Infrastructure as a Service (IaaS), the customer does control the operating system.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q27",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.9112,
+        0.0356,
+        0.0037
+      ],
+      "search_ms": 193.78416600011406,
+      "grading_ms": 814.787499999511,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 695.63937500061,
+      "graded_generation_ms": 108.1379579991335,
+      "ungraded_answer": "Community cloud.",
+      "graded_answer": "Community cloud.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q28",
+      "answerable": true,
+      "passage_retrieved": false,
+      "grades": [
+        0.0035,
+        0.002,
+        0.0164
+      ],
+      "search_ms": 194.73837500117952,
+      "grading_ms": 748.46400000024,
+      "grading_refused": true,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1206.3247920013964,
+      "graded_generation_ms": 0.0,
+      "ungraded_answer": "In a zero trust architecture, the component that decides on access is the Access Decision Engine, and the component that carries out the decision is the Access Service.",
+      "graded_answer": null,
+      "model_declined": false,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q29",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.1892,
+        0.2554,
+        0.0022
+      ],
+      "search_ms": 191.1046669993084,
+      "grading_ms": 862.4151250005525,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 1440.755707997596,
+      "graded_generation_ms": 710.5105000009644,
+      "ungraded_answer": "In NIST's airport example, the boarding area represents the implicit trust zone, where all entities are trusted to at least the level of the last PDP/PEP gateway.",
+      "graded_answer": "The boarding area represents an \"implicit trust zone\" where all entities are trusted to at least the level of the last PDP/PEP gateway.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q30",
+      "answerable": true,
+      "passage_retrieved": true,
+      "grades": [
+        0.8038,
+        0.2062,
+        0.7423
+      ],
+      "search_ms": 195.78070799980196,
+      "grading_ms": 919.6437909995439,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 1269.5655839997926,
+      "graded_generation_ms": 1269.5655839997926,
+      "ungraded_answer": "A company can detect attackers in network traffic it cannot decrypt by using machine learning techniques to analyze the traffic and categorize it as valid or possibly malicious.",
+      "graded_answer": "A company can detect attackers in network traffic it cannot decrypt by using machine learning techniques to analyze the traffic and categorize it as valid or possibly malicious.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    },
+    {
+      "id": "q31",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0142,
+        0.0393,
+        0.0109
+      ],
+      "search_ms": 209.15204199991422,
+      "grading_ms": 874.0762500019628,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 830.9714170027291,
+      "graded_generation_ms": 518.059166999592,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q32",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0025,
+        0.0119,
+        0.0297
+      ],
+      "search_ms": 236.98979100299766,
+      "grading_ms": 860.018334002234,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 890.1197079976555,
+      "graded_generation_ms": 1318.5106669989182,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": "To let several SQLite writers run at once, use the `BEGIN CONCURRENT WRITE` statement, not `BEGIN CONCURRENT`. \n\n`BEGIN CONCURRENT WRITE` allows multiple writers to run concurrently, while `BEGIN CONCURRENT` is used for readers.",
+      "model_declined": true,
+      "filtered_refused": false,
+      "gated_refused": true
+    },
+    {
+      "id": "q33",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0016,
+        0.0547,
+        0.0016
+      ],
+      "search_ms": 195.73216699791374,
+      "grading_ms": 854.875417000585,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 831.2936250003986,
+      "graded_generation_ms": 519.9144159996649,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q34",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0129,
+        0.0057,
+        0.0018
+      ],
+      "search_ms": 217.42029099914362,
+      "grading_ms": 865.1917089991912,
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 893.5674169988488,
+      "graded_generation_ms": 0.0,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q35",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0575,
+        0.0321,
+        0.011
+      ],
+      "search_ms": 194.30020900108502,
+      "grading_ms": 875.2687080013857,
+      "grading_refused": false,
+      "score_cutoff_refused": false,
+      "ungraded_generation_ms": 1175.6872500009194,
+      "graded_generation_ms": 355.15408300125273,
+      "ungraded_answer": "The overhead of a `--disable-gil` build on an Apple M1 processor is slower single-threaded performance.",
+      "graded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "model_declined": false,
+      "filtered_refused": true,
+      "gated_refused": false
+    },
+    {
+      "id": "q36",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0122,
+        0.0167,
+        0.0032
+      ],
+      "search_ms": 215.90583400029573,
+      "grading_ms": 859.0548329993908,
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 892.8937909986416,
+      "graded_generation_ms": 0.0,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q37",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0009,
+        0.0017,
+        0.0011
+      ],
+      "search_ms": 195.92112499958603,
+      "grading_ms": 863.1007920012053,
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 1007.1116250001069,
+      "graded_generation_ms": 0.0,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q38",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0006,
+        0.0005,
+        0.0006
+      ],
+      "search_ms": 195.96929099861882,
+      "grading_ms": 887.5004580004315,
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 950.1100829984352,
+      "graded_generation_ms": 0.0,
+      "ungraded_answer": "I don't have enough information in the uploaded documents to answer that.",
+      "graded_answer": null,
+      "model_declined": true,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q39",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.0053,
+        0.022,
+        0.0094
+      ],
+      "search_ms": 201.4321659989946,
+      "grading_ms": 823.5144169993873,
+      "grading_refused": true,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 6006.043290999514,
+      "graded_generation_ms": 0.0,
+      "ungraded_answer": "To write a Kubernetes NetworkPolicy that acts as a policy enforcement point (PEP), you need to specify the following:\n\n- `networkPolicyName`: a unique name for the policy.\n- `podSelector`: a selector that matches the pods that this policy applies to.\n- `ingress`: a list of rules that specify incoming network traffic.\n- `egress`: a list of rules that specify outgoing network traffic.\n- `ports`: a list of ports that are allowed.\n- `policyTypes`: a list of policy types that are allowed.\n\nExample:\n```yaml\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: my-network-policy\nspec:\n  podSelector: {}\n  ingress:\n  - from:\n    - podSelector: {}\n    - ports:\n      - 80\n  egress:\n  - to:\n    - podSelector: {}\n    - ports:\n      - 80\n  ports:\n  - 80\n  policyTypes:\n  - Ingress\n```\nThis policy allows incoming traffic on port 80 to pods with selector {} and outgoing traffic on port 80 to pods with selector {}.",
+      "graded_answer": null,
+      "model_declined": false,
+      "filtered_refused": true,
+      "gated_refused": true
+    },
+    {
+      "id": "q40",
+      "answerable": false,
+      "passage_retrieved": false,
+      "grades": [
+        0.1039,
+        0.0113,
+        0.0054
+      ],
+      "search_ms": 229.76424999797018,
+      "grading_ms": 928.4834579993912,
+      "grading_refused": false,
+      "score_cutoff_refused": true,
+      "ungraded_generation_ms": 1684.0215839984012,
+      "graded_generation_ms": 1204.8823750010342,
+      "ungraded_answer": "When the GIL is disabled (set by `PYTHONGIL=0`), the asyncio event loop schedules tasks using a different mechanism. However, the exact details of this mechanism are not provided in the context.",
+      "graded_answer": "When the GIL is disabled (PYTHONGIL=0), the asyncio event loop schedules tasks using a thread pool, where tasks are executed in separate threads. This allows for true parallelism and concurrency, as tasks are not limited by the GIL.",
+      "model_declined": false,
+      "filtered_refused": false,
+      "gated_refused": false
+    }
+  ]
+}

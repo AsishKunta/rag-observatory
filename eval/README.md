@@ -93,9 +93,9 @@ question. Each score is listed next to its answer in
 
 | Answerable questions | Count | Questions |
 | --- | --- | --- |
-| Correct | 20/30 | the rest |
-| Partly correct | 4/30 | q03, q06, q11, q30 |
-| Wrong | 3/30 | q12, q19, q28 |
+| Correct | 19/30 | the rest |
+| Partly correct | 4/30 | q03, q06, q07, q30 |
+| Wrong | 4/30 | q11, q12, q19, q28 |
 | Wrongly refused | 3/30 | q09, q18, q25 |
 
 Of the 10 unanswerable questions, 7 were refused. The other three (q35, q39 and

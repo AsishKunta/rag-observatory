@@ -1,6 +1,7 @@
 """LLM service for generating grounded answers from retrieved context."""
 
 import logging
+import math
 from typing import Optional
 
 import requests
@@ -100,7 +101,8 @@ Answer:"""
                     "model": self.model,
                     "prompt": prompt,
                     "stream": False,
-                    "temperature": 0.3,  # Low temperature for consistency
+                    # Model settings only take effect inside "options".
+                    "options": {"temperature": 0.3},  # Low temperature for consistency
                 },
                 timeout=30
             )
@@ -123,6 +125,37 @@ Answer:"""
             return None
         except (requests.RequestException, ValueError) as e:
             logger.warning(f"Ollama request failed: {e}")
+            return None
+
+    def yes_probability(self, prompt: str) -> Optional[float]:
+        """Return how likely the model is to answer a yes/no prompt with "yes".
+
+        The probability is relative to "no" and read from the first token, so
+        only one token is generated. Returns None if it can't be determined.
+        """
+        try:
+            response = requests.post(
+                self.generate_endpoint,
+                json={
+                    "model": self.model,
+                    "prompt": prompt,
+                    "stream": False,
+                    "logprobs": True,
+                    "top_logprobs": 10,
+                    "options": {"temperature": 0, "num_predict": 1},
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            candidates = response.json()["logprobs"][0]["top_logprobs"]
+            totals = {"yes": 0.0, "no": 0.0}
+            for candidate in candidates:
+                word = candidate["token"].strip().lower()
+                if word in totals:
+                    totals[word] += math.exp(candidate["logprob"])
+            return totals["yes"] / (totals["yes"] + totals["no"])
+        except (requests.RequestException, ValueError, KeyError, IndexError, TypeError, ZeroDivisionError) as e:
+            logger.warning(f"Ollama grading request failed: {e!r}")
             return None
 
     def is_available(self) -> bool:

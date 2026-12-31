@@ -4,6 +4,37 @@ Production-inspired Retrieval Augmented Generation (RAG) system built to explore
 
 The platform processes uploaded documents, retrieves relevant context using embeddings and hybrid retrieval strategies, and generates grounded responses using local LLM inference.
 
+## Results
+
+Measured on 40 questions about six public technical documents. Recall@3 is the
+average share of a question's needed passages found in the top three chunks. A
+chunk counts if it holds at least 50% (or, more strictly, 90%) of the passage.
+
+| Retrieval method | recall@3 (50%) | recall@3 (90%) |
+| --- | --- | --- |
+| Semantic only | 0.567 | 0.450 |
+| 80/20 hybrid (previous default) | 0.567 | 0.450 |
+| BM25 only | 0.767 | 0.650 |
+| **Semantic + BM25, rank fusion (default)** | **0.867** | **0.750** |
+
+Answers from `llama3.2` (3B) with the default settings, one per question, with
+scores checked by hand:
+
+| 30 answerable questions | Count |
+| --- | --- |
+| Correct | 19 |
+| Partly correct | 4 |
+| Wrong | 4 |
+| Wrongly refused | 3 |
+
+Of the 10 questions the documents can't answer, 7 were refused.
+
+**Limits:** this is a small set of 30 answerable questions, written with the documents in view, so results on other documents may differ.
+
+See [`eval/README.md`](eval/README.md) for the method, latency and full results.
+
+---
+
 ## Project Structure
 
 - `backend/`

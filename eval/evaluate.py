@@ -4,8 +4,10 @@
     python eval/evaluate.py --output FILE    # measure and save the results
 
 Definitions
-- A chunk is relevant if it contains at least half of an evidence passage's
-  characters. Passages can straddle two chunks, so exact containment is too strict.
+- A chunk is relevant if it contains enough of an evidence passage's characters.
+  Results are reported for at least 50% and at least 90%. The lower bar allows for
+  passages that straddle two chunks; the higher one asks for nearly all the text.
+  Where no single chunk reaches the bar, the item counts as not found.
 - recall@3: share of a question's evidence items found in the top 3 chunks.
   Most questions have one item; listed alternatives for an item count equally.
 - MRR@10: 1 / rank of the first relevant chunk, or 0 if none is in the top 10.
@@ -36,6 +38,7 @@ METHODS = ["semantic", "hybrid", "bm25", "rrf"]
 RECALL_K = 3
 MRR_K = 10
 MIN_COVERAGE = 0.5
+COVERAGES = [MIN_COVERAGE, 0.9]
 
 
 def squash(text: str) -> str:
@@ -59,7 +62,8 @@ def locate_chunks(chunks: list[dict], corpus: dict[str, str]) -> list[tuple[str,
     return spans
 
 
-def relevant_chunks(item: list[dict], spans: list[tuple[str, int, int]], corpus: dict[str, str]) -> set[int]:
+def relevant_chunks(item: list[dict], spans: list[tuple[str, int, int]], corpus: dict[str, str],
+                    coverage: float = MIN_COVERAGE) -> set[int]:
     """Return indexes of chunks covering enough of any alternative passage."""
     relevant = set()
     for evidence in item:
@@ -70,7 +74,7 @@ def relevant_chunks(item: list[dict], spans: list[tuple[str, int, int]], corpus:
         start = text.index(passage)
         for index, (source, chunk_start, chunk_end) in enumerate(spans):
             overlap = min(start + len(passage), chunk_end) - max(start, chunk_start)
-            if source == evidence["source"] and overlap >= MIN_COVERAGE * len(passage):
+            if source == evidence["source"] and overlap >= coverage * len(passage):
                 relevant.add(index)
     return relevant
 
@@ -91,8 +95,13 @@ def percentile(values: list[float], fraction: float) -> float:
     return ordered[max(0, math.ceil(len(ordered) * fraction) - 1)]
 
 
-def build_gold(questions: list[dict], chunks: list[dict], corpus: dict[str, str]) -> dict[str, list[set[int]]]:
-    """Map each question to its relevant chunks, validating the set on the way."""
+def build_gold(questions: list[dict], chunks: list[dict], corpus: dict[str, str],
+               coverage: float = MIN_COVERAGE) -> dict[str, list[set[int]]]:
+    """Map each question to its relevant chunks, validating the set on the way.
+
+    Every evidence item must be covered at the standard bar. Above it, an item
+    may have no chunk at all if chunking split its passage.
+    """
     if len({q["id"] for q in questions}) != len(questions):
         raise ValueError("question ids must be unique")
     spans = locate_chunks(chunks, corpus)
@@ -100,15 +109,19 @@ def build_gold(questions: list[dict], chunks: list[dict], corpus: dict[str, str]
     for question in questions:
         if question["answerable"] != bool(question["evidence"]):
             raise ValueError(f"{question['id']}: only answerable questions must have evidence")
-        gold[question["id"]] = [relevant_chunks(item, spans, corpus) for item in question["evidence"]]
-        if not all(gold[question["id"]]):
+        gold[question["id"]] = [relevant_chunks(item, spans, corpus, coverage) for item in question["evidence"]]
+        if coverage <= MIN_COVERAGE and not all(gold[question["id"]]):
             raise ValueError(f"{question['id']}: no chunk covers one of its passages")
     return gold
 
 
-def evaluate(service: RetrievalService, questions: list[dict], gold: dict, chunks: list[dict],
+def evaluate(service: RetrievalService, questions: list[dict], golds: dict[float, dict], chunks: list[dict],
              methods: list[str], repeats: int) -> dict:
-    """Run every method on every question and return summaries and per-question rows."""
+    """Run every method on every question and return summaries and per-question rows.
+
+    ``golds`` maps each coverage bar to its relevant chunks. One ranking is
+    scored at every bar, so differences come only from the bar.
+    """
     # A chunk's text can repeat across documents, so key on both.
     index_of = {(c["source"], c["content"]): i for i, c in enumerate(chunks)}
     cache = service.embedding_service._cache
@@ -135,16 +148,26 @@ def evaluate(service: RetrievalService, questions: list[dict], gold: dict, chunk
                 ranking = [index_of[(c["source"], c["content"])] for c in ranked[:MRR_K]]
                 row = {"id": question["id"], "top_score": round(ranked[0]["score"], 4)}
                 if question["answerable"]:
-                    row["recall_at_3"] = recall_at_k(ranking, gold[question["id"]])
-                    row["reciprocal_rank"] = reciprocal_rank(ranking, gold[question["id"]])
+                    row["scores"] = {
+                        str(coverage): {
+                            "recall_at_3": recall_at_k(ranking, gold[question["id"]]),
+                            "reciprocal_rank": reciprocal_rank(ranking, gold[question["id"]]),
+                        }
+                        for coverage, gold in golds.items()
+                    }
                 rows[method].append(row)
 
     results = {}
     for method in methods:
-        scored = [row for row in rows[method] if "recall_at_3" in row]
+        scored = [row["scores"] for row in rows[method] if "scores" in row]
         results[method] = {
-            "recall_at_3": statistics.mean(row["recall_at_3"] for row in scored),
-            "mrr_at_10": statistics.mean(row["reciprocal_rank"] for row in scored),
+            "by_coverage": {
+                str(coverage): {
+                    "recall_at_3": statistics.mean(scores[str(coverage)]["recall_at_3"] for scores in scored),
+                    "mrr_at_10": statistics.mean(scores[str(coverage)]["reciprocal_rank"] for scores in scored),
+                }
+                for coverage in golds
+            },
             "latency_ms_median": statistics.median(latencies[method]),
             "latency_ms_p95": percentile(latencies[method], 0.95),
             "latency_samples": len(latencies[method]),
@@ -175,24 +198,28 @@ def main() -> None:
             service = RetrievalService()
         chunks = service._load_chunks()
         corpus = {p.name: squash(clean_text(p.read_text(encoding="utf-8"))) for p in args.corpus.glob("*.txt")}
-        gold = build_gold(questions, chunks, corpus)
+        golds = {coverage: build_gold(questions, chunks, corpus, coverage) for coverage in COVERAGES}
+        split = {str(c): [i for i, items in gold.items() if not all(items)] for c, gold in golds.items()}
         answerable = sum(q["answerable"] for q in questions)
         print(f"{len(questions)} questions ({answerable} answerable, {len(questions) - answerable} not), "
               f"{len(corpus)} documents, {len(chunks)} chunks")
         if args.check:
             print("All passages were found and are covered by at least one chunk.")
+            print(f"Questions with a passage that no single chunk holds, by coverage: {split}")
             return
 
         started = time.perf_counter()
         service.embedding_service.embed([chunk["content"] for chunk in chunks])
         index_seconds = time.perf_counter() - started
-        results = evaluate(service, questions, gold, chunks, args.methods, args.repeats)
+        results = evaluate(service, questions, golds, chunks, args.methods, args.repeats)
 
     print(f"Embedding all chunks took {index_seconds:.1f} s (not included in latency)\n")
-    print(f"{'method':<12}{'recall@3':>10}{'MRR@10':>10}{'median ms':>12}{'p95 ms':>10}")
+    print(f"{'method':<12}{'coverage':>10}{'recall@3':>10}{'MRR@10':>10}{'median ms':>12}{'p95 ms':>10}")
     for method, r in results.items():
-        print(f"{method:<12}{r['recall_at_3']:>10.3f}{r['mrr_at_10']:>10.3f}"
-              f"{r['latency_ms_median']:>12.1f}{r['latency_ms_p95']:>10.1f}")
+        for coverage, quality in r["by_coverage"].items():
+            print(f"{method:<12}{coverage:>10}{quality['recall_at_3']:>10.3f}{quality['mrr_at_10']:>10.3f}"
+                  f"{r['latency_ms_median']:>12.1f}{r['latency_ms_p95']:>10.1f}")
+    print(f"\nQuestions with a passage that no single chunk holds, by coverage: {split}")
 
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -202,6 +229,7 @@ def main() -> None:
             "chunks": len(chunks),
             "repeats": args.repeats,
             "index_seconds": round(index_seconds, 2),
+            "questions_with_split_passages": split,
             "results": results,
         }, indent=2) + "\n", encoding="utf-8")
 

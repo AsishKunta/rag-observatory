@@ -35,6 +35,26 @@ not tuned on these questions. With 30 questions, one question moves recall@3 by 
 to 0.033. The questions were written with the documents in view, so shared wording
 may favour BM25.
 
+### How strict is "relevant"?
+
+The table above counts a chunk as relevant if it holds at least 50% of a source
+passage. This rerun scores the same rankings at 90% as well. Full results:
+[`results/coverage.json`](results/coverage.json).
+
+| Method | recall@3 (50%) | MRR@10 (50%) | recall@3 (90%) | MRR@10 (90%) |
+| --- | --- | --- | --- | --- |
+| Semantic only | 0.567 | 0.535 | 0.450 | 0.431 |
+| 80/20 hybrid | 0.567 | 0.536 | 0.450 | 0.433 |
+| BM25 only | 0.767 | 0.682 | 0.650 | 0.582 |
+| Rank fusion (default) | 0.867 | 0.632 | 0.750 | 0.549 |
+
+- **Rank fusion still leads the 80/20 hybrid at 90%:** better on 10 questions and
+  worse on 1 (p = 0.012). Its lead over BM25 alone is still not conclusive (4 and 1).
+- **Part of the drop comes from chunking, not ranking.** For q06, q21 and q26, no
+  single chunk holds 90% of a passage, so no method can get full marks on them.
+- This rerun was on battery in Low Power Mode and every method was about twice as
+  slow. Use the latency in the first table, not the one in `coverage.json`.
+
 ### Refusals
 
 Measured 2026-12-30 with `llama3.2` (3B) in one run over the 40 questions. The
@@ -63,7 +83,23 @@ Full results, including every answer: [`results/phase4.json`](results/phase4.jso
 - Passing all three chunks looks better on these questions but not on the tuning
   questions (4/12 incorrect refusals against 3/12), so it was not adopted.
 - Answers use a temperature of 0.3 and were generated once, so counts can shift
-  slightly between runs. Answer correctness was not scored.
+  slightly between runs.
+
+### Answer correctness: draft, needs my review
+
+Draft scores for the answers given without grading (the default), one answer per
+question. Each score is listed next to its answer in
+[`results/phase4-correctness.json`](results/phase4-correctness.json).
+
+| Answerable questions | Count | Questions |
+| --- | --- | --- |
+| Correct | 20/30 | the rest |
+| Partly correct | 4/30 | q03, q06, q11, q30 |
+| Wrong | 3/30 | q12, q19, q28 |
+| Wrongly refused | 3/30 | q09, q18, q25 |
+
+Of the 10 unanswerable questions, 7 were refused. The other three (q35, q39 and
+q40) were answered when they should have been refused.
 
 ## Questions
 

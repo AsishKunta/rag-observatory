@@ -25,12 +25,18 @@ backend/uploads/
 backend/uploads/processed/
 
 # ======================
+# Query logs (contain users' questions)
+# ======================
+
+backend/logs/
+
+# ======================
 # Embedding / ML cache
 # ======================
 
 .cache/
 .cache/*
-models/
+/models/
 
 # ======================
 # Test / build output

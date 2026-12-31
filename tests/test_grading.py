@@ -13,7 +13,10 @@ from app.services.grading_service import RELEVANCE_CUTOFF, GradingService  # noq
 from app.services.llm_service import LLMService  # noqa: E402
 
 POST = "app.services.llm_service.requests.post"
-CHUNKS = [{"source": "a.txt", "content": "first"}, {"source": "b.txt", "content": "second"}]
+CHUNKS = [
+    {"source": "a.txt", "chunk_id": "chunk_0", "similarity": 0.7, "content": "first"},
+    {"source": "b.txt", "chunk_id": "chunk_4", "similarity": 0.6, "content": "second"},
+]
 
 
 def reply(*tokens):
@@ -75,6 +78,7 @@ class AskEndpointTests(unittest.IsolatedAsyncioTestCase):
             mock.patch.object(settings, "grading_enabled", enabled),
             mock.patch.object(ask.retrieval_service, "search_semantic", return_value=found),
             mock.patch.object(ask.grading_service, "keep_relevant", return_value=relevant),
+            mock.patch.object(ask.ObservabilityService, "track_query") as self.track,
             mock.patch.object(ask.llm_service, "generate_answer", return_value=generated) as generate,
         ):
             return await ask.ask_question(QuestionRequest(question="question")), generate
@@ -82,7 +86,9 @@ class AskEndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_refuses_without_generating_when_nothing_is_relevant(self):
         answer, generate = await self.ask(relevant=[])
         self.assertTrue(answer.answer.startswith("I don't know"))
-        self.assertEqual((answer.sources, answer.similarity), ([], 0.0))
+        self.assertEqual((answer.sources, answer.citations, answer.similarity), ([], [], 0.0))
+        self.assertTrue(self.track.call_args.kwargs["refused"])
+        self.assertEqual(self.track.call_args.kwargs["retrieved_chunks"], 2)
         generate.assert_not_called()
 
     async def test_does_not_grade_when_disabled(self):
@@ -94,6 +100,12 @@ class AskEndpointTests(unittest.IsolatedAsyncioTestCase):
         answer, generate = await self.ask(relevant=CHUNKS[1:])
         generate.assert_called_once_with("question", "second")
         self.assertEqual(answer.sources, ["b.txt"])
+        self.assertEqual([(c.document, c.chunk_id, c.score) for c in answer.citations], [("b.txt", "chunk_4", 0.6)])
+
+    async def test_a_model_that_declines_is_tracked_as_a_refusal(self):
+        for generated, refused in (("I don't have enough information to answer.", True), ("An answer.", False)):
+            await self.ask(relevant=None, generated=generated, enabled=False)
+            self.assertEqual(self.track.call_args.kwargs["refused"], refused)
 
     async def test_uses_every_chunk_when_grading_is_unavailable(self):
         answer, _ = await self.ask(relevant=None, generated=None)

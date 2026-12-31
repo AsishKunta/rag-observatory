@@ -26,6 +26,8 @@ The platform processes uploaded documents, retrieves relevant context using embe
 - Grounded answer generation using Ollama
 - Optional relevance grading, with "I don't know" when no retrieved passage helps (off by default)
 - Embedding similarity of the best retrieved passage in every answer
+- Citations naming the document and chunk behind each answer
+- Query log and `/metrics` endpoint
 - Modular service-oriented architecture
 - FastAPI APIs with Swagger documentation
 
@@ -176,13 +178,37 @@ Response:
   "sources": [
     "java_memory.txt"
   ],
+  "citations": [
+    {
+      "document": "java_memory.txt",
+      "page": null,
+      "chunk_id": "chunk_0",
+      "score": 0.836
+    }
+  ],
   "retrieval": "semantic+llm",
   "similarity": 0.836
 }
 ```
 
 `similarity` is how close the best passage's embedding is to the question's, from
-0 to 1. It is not the probability that the answer is correct.
+0 to 1. It is not the probability that the answer is correct. Each citation's
+`score` is the same measure for that passage. It can be higher than `similarity`,
+which belongs to the top-ranked passage, because ranking also uses keywords. `page` is null because page numbers
+are not tracked yet.
+
+### Metrics
+
+```http
+GET /metrics
+```
+
+Totals and averages over every question asked: latency, similarity, citations,
+and how many were answered, refused ("I don't know") or failed. If Ollama is
+unavailable and `/ask` returns the best passage instead, that counts as answered.
+
+Each question is logged in full to `backend/logs/retrieval_logs.json`. The file
+stays on your machine and is ignored by git. Delete it to reset the metrics.
 
 ---
 
@@ -205,7 +231,7 @@ fake embedding model, so no model download or Ollama is needed. See
 - Built with FastAPI and modular service architecture.
 - Retrieval combines embeddings and BM25. See [`eval/README.md`](eval/README.md) for measured results.
 - Local LLM generation uses Ollama for grounded responses.
-- Designed for future extensions including citations, evaluation, observability, and deployment.
+- Designed for future extensions including page-level citations and deployment.
 
 ---
 
@@ -218,7 +244,8 @@ Completed:
 - ✅ Hybrid scoring
 - ✅ Grounded LLM generation
 - ✅ Automated tests and CI
+- ✅ Citations
 - ⬜ Citation enforcement
 - ✅ Retrieval evaluation
-- ⬜ Observability
+- ✅ Query log and metrics
 - ⬜ Deployment

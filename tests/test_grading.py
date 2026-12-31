@@ -15,7 +15,7 @@ from app.services.llm_service import LLMService  # noqa: E402
 POST = "app.services.llm_service.requests.post"
 CHUNKS = [
     {"source": "a.txt", "chunk_id": "chunk_0", "similarity": 0.7, "content": "first"},
-    {"source": "b.txt", "chunk_id": "chunk_4", "similarity": 0.6, "content": "second"},
+    {"source": "b.txt", "page": 2, "chunk_id": "chunk_4", "similarity": 0.6, "content": "second"},
 ]
 
 
@@ -100,7 +100,8 @@ class AskEndpointTests(unittest.IsolatedAsyncioTestCase):
         answer, generate = await self.ask(relevant=CHUNKS[1:])
         generate.assert_called_once_with("question", "second")
         self.assertEqual(answer.sources, ["b.txt"])
-        self.assertEqual([(c.document, c.chunk_id, c.score) for c in answer.citations], [("b.txt", "chunk_4", 0.6)])
+        self.assertEqual([(c.document, c.page, c.chunk_id, c.score) for c in answer.citations],
+                         [("b.txt", 2, "chunk_4", 0.6)])
 
     async def test_a_model_that_declines_is_tracked_as_a_refusal(self):
         for generated, refused in (("I don't have enough information to answer.", True), ("An answer.", False)):

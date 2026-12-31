@@ -24,6 +24,7 @@ The platform processes uploaded documents, retrieves relevant context using embe
 - Semantic retrieval using sentence-transformers embeddings
 - Hybrid retrieval (semantic + BM25, combined with reciprocal rank fusion)
 - Grounded answer generation using Ollama
+- Optional relevance grading, with "I don't know" when no retrieved passage helps (off by default)
 - Confidence-based retrieval metadata
 - Modular service-oriented architecture
 - FastAPI APIs with Swagger documentation
@@ -60,6 +61,8 @@ Generate Embeddings
 Semantic + BM25 Retrieval
 ↓
 Rank Fusion
+↓
+Relevance Grading, optional (or "I don't know")
 ↓
 Context Assembly
 ↓
@@ -99,6 +102,13 @@ pip install -r backend/requirements.txt
 
 ```bash
 uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
+```
+
+Relevance grading is off by default because it did not clearly help when
+[measured](eval/README.md#refusals). To turn it on, set `GRADING_ENABLED=true`:
+
+```bash
+GRADING_ENABLED=true uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
 ```
 
 ### 4. Open Swagger
@@ -181,7 +191,7 @@ python -m pytest tests -v
 
 The suite covers embedding-cache correctness, upload safety (path traversal and
 PDF validation), chunking, hybrid retrieval ranking, and Ollama availability
-checks, and the evaluation metrics. It uses a deterministic
+checks, relevance grading, and the evaluation metrics. It uses a deterministic
 fake embedding model, so no model download or Ollama is needed. See
 [`tests/README.md`](tests/README.md).
 

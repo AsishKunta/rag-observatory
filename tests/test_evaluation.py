@@ -84,7 +84,7 @@ class QuestionSetTests(CorpusTestCase):
 
 
 class CorrectnessScoresTests(unittest.TestCase):
-    def test_draft_scores_match_the_saved_answers(self):
+    def test_scores_match_the_saved_answers(self):
         def load(name):
             return json.loads((ev.EVAL_DIR / "results" / name).read_text(encoding="utf-8"))
 

@@ -85,9 +85,9 @@ Full results, including every answer: [`results/phase4.json`](results/phase4.jso
 - Answers use a temperature of 0.3 and were generated once, so counts can shift
   slightly between runs.
 
-### Answer correctness: draft, needs my review
+### Answer correctness
 
-Draft scores for the answers given without grading (the default), one answer per
+Reviewed scores for the answers given without grading (the default), one answer per
 question. Each score is listed next to its answer in
 [`results/phase4-correctness.json`](results/phase4-correctness.json).
 

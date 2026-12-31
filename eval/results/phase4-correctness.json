@@ -1,6 +1,6 @@
 {
-  "status": "needs my review",
-  "about": "Draft correctness scores for the ungraded answers (ungraded_answer) in phase4.json. One generated answer per question.",
+  "status": "reviewed",
+  "about": "Correctness scores for the ungraded answers (ungraded_answer) in phase4.json. One generated answer per question.",
   "counts": {
     "correct": 19,
     "partly correct": 4,

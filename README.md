@@ -76,13 +76,12 @@ flowchart TD
     chunks --> bm25[BM25 ranking]
     semantic --> fusion[Reciprocal rank fusion<br/>top 3 chunks]
     bm25 --> fusion
-    fusion --> grading{Relevance grading<br/>optional, off by default}
+    fusion --> grading[Relevance grading<br/>optional, off by default]
     grading -->|relevant, or grading off| llm[Local LLM<br/>Ollama, llama3.2]
     grading -->|nothing relevant| refuse[I don't know]
     llm --> answer[Answer, similarity and<br/>citations with PDF pages]
-    answer --> log[(Query log)]
+    answer --> log[(Query log<br/>GET /metrics)]
     refuse --> log
-    log --> metrics[GET /metrics]
 ```
 
 ---

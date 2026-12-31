@@ -29,4 +29,4 @@ class AnswerResponse(BaseModel):
     answer: str
     sources: list[str]
     retrieval: str = "semantic"
-    confidence: float = 0.0
+    similarity: float = 0.0

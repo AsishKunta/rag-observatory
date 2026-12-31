@@ -57,7 +57,7 @@ See [`eval/README.md`](eval/README.md) for the method, latency and full results.
 - Grounded answer generation using Ollama
 - Optional relevance grading, with "I don't know" when no retrieved passage helps (off by default)
 - Embedding similarity of the top-ranked passage in every answer
-- Citations naming the document and chunk of each passage given to the model
+- Citations naming the document, PDF page and chunk of each passage given to the model
 - Query log and `/metrics` endpoint
 - Modular service-oriented architecture
 - FastAPI APIs with Swagger documentation
@@ -242,7 +242,10 @@ Response:
 - `citations` lists the passages the model was given, not proof that it used each
   one. `score` is that passage's own similarity. It can be higher than
   `similarity`, because ranking also uses keywords.
-- `page` is null because page numbers are not tracked yet.
+- `page` is the page of the uploaded PDF, counting from 1, which can differ from the
+  number printed on it. A passage that crosses pages gets the page holding most of
+  it. It is null for plain text files, like the one in this example, and for PDFs
+  uploaded before page tracking was added. Upload those again to get page numbers.
 
 ### Metrics
 
@@ -278,7 +281,7 @@ fake embedding model, so no model download or Ollama is needed. See
 - Built with FastAPI and modular service architecture.
 - Retrieval combines embeddings and BM25. See [`eval/README.md`](eval/README.md) for measured results.
 - Local LLM generation uses Ollama for grounded responses.
-- Designed for future extensions including page-level citations and deployment.
+- Designed for future extensions including deployment.
 
 ---
 

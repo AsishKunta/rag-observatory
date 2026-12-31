@@ -6,8 +6,6 @@ Run from the repository root:
 
 ```bash
 python -m pytest tests -v
-# or, with no extra installs:
-python -m unittest discover -s tests -t . -v
 ```
 
 The tests replace the sentence-transformers model with a small deterministic
@@ -23,3 +21,6 @@ and do not require Ollama.
 | `test_bm25.py` | BM25 scoring against a hand calculation; reciprocal rank fusion |
 | `test_evaluation.py` | Evaluation metrics; the 40-question set stays valid; each ranking method; fallback when embeddings fail |
 | `test_grading.py` | Relevance grading, "I don't know" answers, and answering ungraded when Ollama can't grade |
+| `test_citation_service.py` | Building, sorting and de-duplicating citations |
+| `test_ask_response.py` | The `/ask` response schema |
+| `test_observability.py` | Query logging, metrics totals, and the `/metrics` endpoint |

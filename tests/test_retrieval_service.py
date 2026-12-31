@@ -64,6 +64,16 @@ class HybridRetrievalTests(unittest.TestCase):
         self.assertEqual(result["matches"][0]["source"], "java.txt")
         self.assertGreater(result["similarity"], 0.5)
 
+    def test_matches_can_be_cited(self):
+        self.add_document("python.txt", PYTHON_DOC)
+        before = self.service.search_semantic("python list")["matches"][0]
+        self.add_document("java.txt", JAVA_DOC)  # sorts first, which must not renumber python.txt
+        result = self.service.search_semantic("python list")
+
+        self.assertEqual(result["matches"][0]["chunk_id"], before["chunk_id"])
+        self.assertEqual(result["matches"][0]["similarity"], result["similarity"])
+        self.assertTrue(all(0 <= match["similarity"] <= 1 for match in result["matches"]))
+
     def test_semantic_scoring_survives_a_newly_uploaded_document(self):
         # Regression: after the first query cached the Java chunks, uploading a
         # second document produced a mixed cached/new embedding batch, which

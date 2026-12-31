@@ -22,6 +22,14 @@ Passage:
 
 Does the passage state the answer to the question? A passage that is only about the same topic does not count. Reply with only yes or no."""
 
+# The sentence the answering prompt tells the model to use, in part.
+DECLINE_PHRASES = ("don't have enough information", "do not have enough information", "i don't know")
+
+
+def is_refusal(answer: str) -> bool:
+    """Whether an answer says the documents don't have the information."""
+    return any(phrase in answer.lower().replace("\u2019", "'") for phrase in DECLINE_PHRASES)
+
 
 class GradingService:
     def __init__(self, llm_service: LLMService):

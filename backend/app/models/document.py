@@ -23,10 +23,3 @@ class SourceItem(BaseModel):
     title: str
     location: str
     excerpt: str | None = None
-
-
-class AnswerResponse(BaseModel):
-    answer: str
-    sources: list[str]
-    retrieval: str = "semantic"
-    similarity: float = 0.0

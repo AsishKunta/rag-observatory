@@ -1,7 +1,9 @@
 """Tests for the evaluation metrics, the question set, and chunk ranking."""
 
+import json
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest import mock
 
@@ -37,6 +39,12 @@ class RelevanceTests(unittest.TestCase):
     def test_requires_half_the_passage_from_the_same_document(self):
         item = [{"source": "a.txt", "passage": "bbbb cccc"}]
         self.assertEqual(ev.relevant_chunks(item, self.spans, self.corpus), {1})
+
+    def test_higher_coverage_needs_more_of_the_passage(self):
+        item = [{"source": "a.txt", "passage": "bbbb cccc dddd"}]  # chunk 1 holds 9 of its 14 characters
+        self.assertEqual(ev.relevant_chunks(item, self.spans, self.corpus, 0.5), {1})
+        self.assertEqual(ev.relevant_chunks(item, self.spans, self.corpus, 0.9), set())
+        self.assertEqual(ev.recall_at_k([1], [set()]), 0.0)
 
     def test_alternatives_are_combined(self):
         item = [{"source": "a.txt", "passage": "aaaa"}, {"source": "a.txt", "passage": "dddd"}]
@@ -75,6 +83,23 @@ class QuestionSetTests(CorpusTestCase):
         self.assertEqual(sum(not q["answerable"] for q in questions), 10)
 
 
+class CorrectnessScoresTests(unittest.TestCase):
+    def test_scores_match_the_saved_answers(self):
+        def load(name):
+            return json.loads((ev.EVAL_DIR / "results" / name).read_text(encoding="utf-8"))
+
+        scores = load("phase4-correctness.json")
+        answers = {row["id"]: row for row in load("phase4.json")["questions"]}
+
+        self.assertEqual({row["id"] for row in scores["questions"]}, set(answers))
+        self.assertEqual(scores["counts"], Counter(row["score"] for row in scores["questions"]))
+        for row in scores["questions"]:
+            with self.subTest(row["id"]):
+                answer = answers[row["id"]]
+                self.assertEqual(row["answer"], answer["ungraded_answer"])
+                self.assertEqual(row["score"] in {"wrongly refused", "correctly refused"}, answer["model_declined"])
+
+
 class RankChunksTests(CorpusTestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -101,14 +126,14 @@ class RankChunksTests(CorpusTestCase):
                 result = self.service.search_semantic("java memory")
 
         self.assertEqual(result["matches"][0]["source"], "java.txt")
-        self.assertEqual(result["confidence"], 0.0)
+        self.assertEqual(result["similarity"], 0.0)
 
-    def test_search_uses_rank_fusion_with_similarity_as_confidence(self):
+    def test_search_uses_rank_fusion_and_reports_similarity(self):
         result = self.service.search_semantic("java memory")
         ranked = self.service.rank_chunks("java memory", "rrf")
 
         self.assertEqual([m["score"] for m in result["matches"]], [c["score"] for c in ranked])
-        self.assertAlmostEqual(result["confidence"], 1.0)
+        self.assertAlmostEqual(result["similarity"], 1.0)
 
     def test_bm25_and_rrf_rank_the_matching_document_first(self):
         for method in ("bm25", "rrf"):

@@ -25,7 +25,7 @@ The platform processes uploaded documents, retrieves relevant context using embe
 - Hybrid retrieval (semantic + BM25, combined with reciprocal rank fusion)
 - Grounded answer generation using Ollama
 - Optional relevance grading, with "I don't know" when no retrieved passage helps (off by default)
-- Confidence-based retrieval metadata
+- Embedding similarity of the best retrieved passage in every answer
 - Modular service-oriented architecture
 - FastAPI APIs with Swagger documentation
 
@@ -177,9 +177,12 @@ Response:
     "java_memory.txt"
   ],
   "retrieval": "semantic+llm",
-  "confidence": 0.836
+  "similarity": 0.836
 }
 ```
+
+`similarity` is how close the best passage's embedding is to the question's, from
+0 to 1. It is not the probability that the answer is correct.
 
 ---
 

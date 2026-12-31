@@ -2,10 +2,10 @@
   "status": "needs my review",
   "about": "Draft correctness scores for the ungraded answers (ungraded_answer) in phase4.json. One generated answer per question.",
   "counts": {
-    "correct": 20,
+    "correct": 19,
     "partly correct": 4,
     "wrongly refused": 3,
-    "wrong": 3,
+    "wrong": 4,
     "correctly refused": 7,
     "should have refused": 3
   },
@@ -59,8 +59,8 @@
       "question": "Why doesn't SQLite keep the wal-index in /dev/shm?",
       "expected_answer": "Processes with a different root directory (via chroot) would see different files and use different shared memory, corrupting the database.",
       "answer": "SQLite does not keep the wal-index in /dev/shm because early implementations of WAL mode stored the wal-index in volatile shared-memory, which would cause issues when processes with a different root directory (changed via chroot) would see different files.",
-      "score": "correct",
-      "note": "Marked correct, but the answer stops short of naming database corruption."
+      "score": "partly correct",
+      "note": "Gives the chroot problem but not its consequence, database corruption."
     },
     {
       "id": "q08",
@@ -88,8 +88,8 @@
       "question": "Which locks does BEGIN TRANSACTION take in SQLite?",
       "expected_answer": "None. A SHARED lock comes with the first SELECT, and a RESERVED lock with the first INSERT, UPDATE or DELETE.",
       "answer": "BEGIN TRANSACTION takes a SHARED lock when the first SELECT statement is executed.",
-      "score": "partly correct",
-      "note": "Omits that BEGIN itself takes no locks, and leaves out the RESERVED lock."
+      "score": "wrong",
+      "note": "Says BEGIN takes a SHARED lock at the first SELECT; BEGIN itself takes no locks."
     },
     {
       "id": "q12",

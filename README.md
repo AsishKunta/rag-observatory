@@ -25,8 +25,8 @@ The platform processes uploaded documents, retrieves relevant context using embe
 - Hybrid retrieval (semantic + BM25, combined with reciprocal rank fusion)
 - Grounded answer generation using Ollama
 - Optional relevance grading, with "I don't know" when no retrieved passage helps (off by default)
-- Embedding similarity of the best retrieved passage in every answer
-- Citations naming the document and chunk behind each answer
+- Embedding similarity of the top-ranked passage in every answer
+- Citations naming the document and chunk of each passage given to the model
 - Query log and `/metrics` endpoint
 - Modular service-oriented architecture
 - FastAPI APIs with Swagger documentation
@@ -41,9 +41,12 @@ The platform processes uploaded documents, retrieves relevant context using embe
 
 ## Demo
 
-### Semantic Retrieval + LLM Grounded Response
+### Grounded Answer with Citations
 
-![Semantic Response](docs/images/semantic-response.png)
+A question asked through Swagger, answered by a local model, with the passages it
+was given listed as citations:
+
+![POST /ask returning an answer, its similarity and three citations](docs/images/semantic-response.png)
 
 ---
 
@@ -174,28 +177,41 @@ Response:
 
 ```json
 {
-  "answer": "Java manages memory using garbage collection...",
+  "answer": "Java manages memory using automatic memory management through garbage collection, which is performed by the Java Virtual Machine (JVM). The JVM divides the heap memory into different generations to optimize garbage collection performance.",
   "sources": [
     "java_memory.txt"
   ],
+  "retrieval": "semantic+llm",
+  "similarity": 0.795,
   "citations": [
     {
       "document": "java_memory.txt",
       "page": null,
       "chunk_id": "chunk_0",
-      "score": 0.836
+      "score": 0.795
+    },
+    {
+      "document": "java_memory.txt",
+      "page": null,
+      "chunk_id": "chunk_4",
+      "score": 0.492
+    },
+    {
+      "document": "java_memory.txt",
+      "page": null,
+      "chunk_id": "chunk_5",
+      "score": 0.475
     }
-  ],
-  "retrieval": "semantic+llm",
-  "similarity": 0.836
+  ]
 }
 ```
 
-`similarity` is how close the best passage's embedding is to the question's, from
-0 to 1. It is not the probability that the answer is correct. Each citation's
-`score` is the same measure for that passage. It can be higher than `similarity`,
-which belongs to the top-ranked passage, because ranking also uses keywords. `page` is null because page numbers
-are not tracked yet.
+- `similarity` is how close the top-ranked passage's embedding is to the
+  question's, from 0 to 1. It is not the probability that the answer is correct.
+- `citations` lists the passages the model was given, not proof that it used each
+  one. `score` is that passage's own similarity. It can be higher than
+  `similarity`, because ranking also uses keywords.
+- `page` is null because page numbers are not tracked yet.
 
 ### Metrics
 

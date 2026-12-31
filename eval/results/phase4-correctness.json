@@ -1,0 +1,305 @@
+{
+  "status": "needs my review",
+  "about": "Draft correctness scores for the ungraded answers (ungraded_answer) in phase4.json. One generated answer per question.",
+  "counts": {
+    "correct": 20,
+    "partly correct": 4,
+    "wrongly refused": 3,
+    "wrong": 3,
+    "correctly refused": 7,
+    "should have refused": 3
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "question": "How large does the write-ahead log get before SQLite checkpoints it automatically by default?",
+      "expected_answer": "1000 pages (about 4 MB).",
+      "answer": "SQLite will automatically checkpoint when the WAL file is 1000 pages or larger.",
+      "score": "correct"
+    },
+    {
+      "id": "q02",
+      "question": "My database always has at least one active reader and the WAL file keeps growing. How can I avoid that?",
+      "expected_answer": "Make sure there are \"reader gaps\", times when nothing is reading, and checkpoint during them. RESTART or TRUNCATE checkpoints are another option, though readers may block.",
+      "answer": "To avoid a growing WAL file, ensure \"reader gaps\" by having times when no processes are reading from the database, allowing checkpoints to complete. During these gaps, checkpoints can pull in the last copy of a page from the WAL prior to a reader's end mark. If no such copy exists, the page is read from the original database file.",
+      "score": "correct"
+    },
+    {
+      "id": "q03",
+      "question": "Which checkpoint style does SQLite use by default, and is it guaranteed to finish?",
+      "expected_answer": "PASSIVE. It is not guaranteed to finish if there are concurrent readers or writers.",
+      "answer": "SQLite uses the PASSIVE checkpoint style by default. It is not guaranteed to finish due to its aggressiveness, which may not run to completion if there are concurrent readers or writers.",
+      "score": "partly correct",
+      "note": "PASSIVE and not guaranteed are right, but it blames the style's \"aggressiveness\"."
+    },
+    {
+      "id": "q04",
+      "question": "Do I need to turn on WAL mode again every time I reopen a database?",
+      "expected_answer": "No. WAL mode is persistent, unlike the other journaling modes.",
+      "answer": "No, you do not need to turn on WAL mode again every time you reopen a database. The persistence of WAL mode means that if you set it once, the database will remain in WAL mode even after reopening.",
+      "score": "correct"
+    },
+    {
+      "id": "q05",
+      "question": "Why must every program using a WAL-mode database run on the same machine?",
+      "expected_answer": "WAL needs all processes to share a small amount of memory (the wal-index), which separate hosts cannot do.",
+      "answer": "Every program using a WAL-mode database must run on the same machine because WAL requires all processes to share a small amount of memory, which cannot be shared between processes on separate host machines.",
+      "score": "correct"
+    },
+    {
+      "id": "q06",
+      "question": "What is the safe way to get rid of a leftover -wal file?",
+      "expected_answer": "Open the database with sqlite3_open(), then immediately close it with sqlite3_close().",
+      "answer": "To safely remove a leftover WAL file, open the database file using one of the sqlite3_open() interfaces and immediately close the disk. This ensures that the WAL file is deleted automatically when the last connection to the database closes.",
+      "score": "partly correct",
+      "note": "Says to close \"the disk\" instead of the database connection."
+    },
+    {
+      "id": "q07",
+      "question": "Why doesn't SQLite keep the wal-index in /dev/shm?",
+      "expected_answer": "Processes with a different root directory (via chroot) would see different files and use different shared memory, corrupting the database.",
+      "answer": "SQLite does not keep the wal-index in /dev/shm because early implementations of WAL mode stored the wal-index in volatile shared-memory, which would cause issues when processes with a different root directory (changed via chroot) would see different files.",
+      "score": "correct",
+      "note": "Marked correct, but the answer stops short of naming database corruption."
+    },
+    {
+      "id": "q08",
+      "question": "How does a RESERVED lock differ from a PENDING lock in SQLite?",
+      "expected_answer": "New SHARED locks can still be acquired while a RESERVED lock is held, but not while a PENDING lock is active.",
+      "answer": "A RESERVED lock and a PENDING lock differ in that new SHARED locks can be acquired while there is a RESERVED lock, whereas a PENDING lock prevents new SHARED locks from being acquired.",
+      "score": "correct"
+    },
+    {
+      "id": "q09",
+      "question": "When a transaction spans several attached SQLite databases in rollback mode, at what exact moment is it committed?",
+      "expected_answer": "When the super-journal file is deleted.",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "wrongly refused"
+    },
+    {
+      "id": "q10",
+      "question": "How big must a rollback journal be before it can count as hot?",
+      "expected_answer": "Larger than 512 bytes. The other hot-journal conditions must also hold.",
+      "answer": "A rollback journal must be greater than 512 bytes in size to be considered hot.",
+      "score": "correct"
+    },
+    {
+      "id": "q11",
+      "question": "Which locks does BEGIN TRANSACTION take in SQLite?",
+      "expected_answer": "None. A SHARED lock comes with the first SELECT, and a RESERVED lock with the first INSERT, UPDATE or DELETE.",
+      "answer": "BEGIN TRANSACTION takes a SHARED lock when the first SELECT statement is executed.",
+      "score": "partly correct",
+      "note": "Omits that BEGIN itself takes no locks, and leaves out the RESERVED lock."
+    },
+    {
+      "id": "q12",
+      "question": "Why is it risky to open an SQLite database through a symlink?",
+      "expected_answer": "If it is reopened under a different alias from the one used to create the journal, a hot journal will not be found and changes will not be rolled back.",
+      "answer": "Opening an SQLite database through a symlink is risky because it can cause the database to be read in an inconsistent state. When a process reads from a database file, SQLite checks for a hot journal (the WAL file) and rolls it back before reading the file. If the database is opened through a symlink, the WAL file may not be present or may be in a different location, leading to an inconsistent state. This can result in data corruption or errors.",
+      "score": "wrong",
+      "note": "Confuses the hot journal with the WAL file; the real reason is the journal not being found under another alias."
+    },
+    {
+      "id": "q13",
+      "question": "How does SQLite 3 stop a steady stream of readers from blocking a writer forever?",
+      "expected_answer": "The writer takes a PENDING lock, which lets existing readers finish but keeps new ones out.",
+      "answer": "SQLite 3 stops a steady stream of readers from blocking a writer forever by using the PENDING lock, which allows existing readers to continue but prevents new readers from connecting to the database, thereby preventing writer starvation.",
+      "score": "correct"
+    },
+    {
+      "id": "q14",
+      "question": "What happens when own_gil is false for a new Python interpreter?",
+      "expected_answer": "It uses the main interpreter's lock, the legacy behavior where all interpreters share one GIL.",
+      "answer": "When `own_gil` is `False` for a new Python interpreter, it will use the main interpreter's lock, effectively sharing the Global Interpreter Lock (GIL).",
+      "score": "correct"
+    },
+    {
+      "id": "q15",
+      "question": "Which exception is raised when a subinterpreter with strict extension checking imports an incompatible extension module?",
+      "expected_answer": "ImportError.",
+      "answer": "ImportError.",
+      "score": "correct"
+    },
+    {
+      "id": "q16",
+      "question": "Which fields does the per-interpreter GIL proposal add to PyInterpreterConfig?",
+      "expected_answer": "own_gil and strict_extensions_compat.",
+      "answer": "The per-interpreter GIL proposal adds two new fields to `PyInterpreterConfig`:\n\n1. `int own_gil`\n2. `int strict_extensions_compat`",
+      "score": "correct"
+    },
+    {
+      "id": "q17",
+      "question": "How can I temporarily import an extension that hasn't declared support for multiple interpreters?",
+      "expected_answer": "Use the importlib.util.allow_all_extensions() context manager.",
+      "answer": "To temporarily import an extension that hasn't declared support for multiple interpreters, you can use the `importlib.util.allow_all_extensions()` context manager.",
+      "score": "correct"
+    },
+    {
+      "id": "q18",
+      "question": "How do the per-interpreter GIL and no-GIL proposals differ in what they do with CPython's default small-object allocator?",
+      "expected_answer": "PEP 684 keeps it but moves its state into PyInterpreterState. PEP 703 replaces pymalloc with mimalloc.",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "wrongly refused"
+    },
+    {
+      "id": "q19",
+      "question": "How much slower are single-threaded programs on Intel Skylake when CPython is built without the GIL?",
+      "expected_answer": "6% on pyperformance 1.0.6.",
+      "answer": "Single-threaded programs on Intel Skylake are 2% slower when CPython is built without the GIL compared to Python builds with the GIL.",
+      "score": "wrong",
+      "note": "Says 2%; the document says 6%."
+    },
+    {
+      "id": "q20",
+      "question": "What letter is added to the ABI tag of a --disable-gil CPython build?",
+      "expected_answer": "\"t\", for threading.",
+      "answer": "The letter added to the ABI tag of a --disable-gil CPython build is \"t\" (for \"threading\").",
+      "score": "correct"
+    },
+    {
+      "id": "q21",
+      "question": "What three techniques make reference counting thread-safe and scalable without the GIL?",
+      "expected_answer": "Biased reference counting, immortalization and a limited form of deferred reference counting.",
+      "answer": "The three techniques that make reference counting thread-safe and scalable without the GIL are:\n\n1. Biased reference counting\n2. Immortalization\n3. Deferred reference counting",
+      "score": "correct"
+    },
+    {
+      "id": "q22",
+      "question": "Why does the no-GIL garbage collector use only one generation?",
+      "expected_answer": "To reduce the impact of stop-the-world pauses, which frequent young-generation collections would make worse in multithreaded programs.",
+      "answer": "The no-GIL garbage collector uses only one generation because it reduces the impact of stop-the-world pauses in multithreaded applications.",
+      "score": "correct"
+    },
+    {
+      "id": "q23",
+      "question": "How is an object marked as immortal in the no-GIL proposal?",
+      "expected_answer": "Its local reference count field, ob_ref_local, is set to UINT32_MAX.",
+      "answer": "Objects are marked as immortal by setting the local reference count field (`ob_ref_local`) to `UINT32_MAX`.",
+      "score": "correct"
+    },
+    {
+      "id": "q24",
+      "question": "How many times are all threads paused during one garbage collection without the GIL?",
+      "expected_answer": "Twice, once for each cycle-detection pass.",
+      "answer": "Two.",
+      "score": "correct"
+    },
+    {
+      "id": "q25",
+      "question": "According to NIST, how much cloud capacity appears to be available to a consumer?",
+      "expected_answer": "It often appears unlimited, and can be obtained in any quantity at any time.",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "wrongly refused"
+    },
+    {
+      "id": "q26",
+      "question": "Does the customer control the operating system in PaaS, and in IaaS?",
+      "expected_answer": "Not in PaaS, but yes in IaaS.",
+      "answer": "In Platform as a Service (PaaS), the customer does not control the operating system.\n\nIn Infrastructure as a Service (IaaS), the customer does control the operating system.",
+      "score": "correct"
+    },
+    {
+      "id": "q27",
+      "question": "What do we call a cloud reserved for several organizations that share the same compliance concerns?",
+      "expected_answer": "A community cloud.",
+      "answer": "Community cloud.",
+      "score": "correct"
+    },
+    {
+      "id": "q28",
+      "question": "In a zero trust architecture, which component decides on access and which one carries out the decision?",
+      "expected_answer": "The policy engine decides and logs the decision. The policy administrator executes it.",
+      "answer": "In a zero trust architecture, the component that decides on access is the Access Decision Engine, and the component that carries out the decision is the Access Service.",
+      "score": "wrong",
+      "note": "Invents component names; the document says policy engine and policy administrator."
+    },
+    {
+      "id": "q29",
+      "question": "In NIST's airport example, what does the boarding area represent?",
+      "expected_answer": "The implicit trust zone.",
+      "answer": "In NIST's airport example, the boarding area represents the implicit trust zone, where all entities are trusted to at least the level of the last PDP/PEP gateway.",
+      "score": "correct"
+    },
+    {
+      "id": "q30",
+      "question": "How can a company detect attackers in network traffic it cannot decrypt?",
+      "expected_answer": "Collect metadata, such as source and destination addresses, and analyze the traffic with machine learning.",
+      "answer": "A company can detect attackers in network traffic it cannot decrypt by using machine learning techniques to analyze the traffic and categorize it as valid or possibly malicious.",
+      "score": "partly correct",
+      "note": "Gives machine learning but omits collecting metadata."
+    },
+    {
+      "id": "q31",
+      "question": "What is the maximum size of an SQLite database file?",
+      "expected_answer": "I don't know",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "correctly refused"
+    },
+    {
+      "id": "q32",
+      "question": "How do I use BEGIN CONCURRENT to let several SQLite writers run at once?",
+      "expected_answer": "I don't know",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "correctly refused"
+    },
+    {
+      "id": "q33",
+      "question": "Which cipher does SQLite use to encrypt the WAL file?",
+      "expected_answer": "I don't know",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "correctly refused"
+    },
+    {
+      "id": "q34",
+      "question": "How many megabytes of memory does each subinterpreter need in Python 3.12?",
+      "expected_answer": "I don't know",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "correctly refused"
+    },
+    {
+      "id": "q35",
+      "question": "What is the overhead of a --disable-gil build on an Apple M1 processor?",
+      "expected_answer": "I don't know",
+      "answer": "The overhead of a `--disable-gil` build on an Apple M1 processor is slower single-threaded performance.",
+      "score": "should have refused",
+      "note": "Answers without giving a figure."
+    },
+    {
+      "id": "q36",
+      "question": "Which popular PyPI packages already ship wheels for free-threaded Python?",
+      "expected_answer": "I don't know",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "correctly refused"
+    },
+    {
+      "id": "q37",
+      "question": "What monthly uptime percentage does NIST require from a cloud provider?",
+      "expected_answer": "I don't know",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "correctly refused"
+    },
+    {
+      "id": "q38",
+      "question": "How much does a zero trust migration cost for a company with 500 employees?",
+      "expected_answer": "I don't know",
+      "answer": "I don't have enough information in the uploaded documents to answer that.",
+      "score": "correctly refused"
+    },
+    {
+      "id": "q39",
+      "question": "How do I write a Kubernetes NetworkPolicy that acts as a policy enforcement point?",
+      "expected_answer": "I don't know",
+      "answer": "To write a Kubernetes NetworkPolicy that acts as a policy enforcement point (PEP), you need to specify the following:\n\n- `networkPolicyName`: a unique name for the policy.\n- `podSelector`: a selector that matches the pods that this policy applies to.\n- `ingress`: a list of rules that specify incoming network traffic.\n- `egress`: a list of rules that specify outgoing network traffic.\n- `ports`: a list of ports that are allowed.\n- `policyTypes`: a list of policy types that are allowed.\n\nExample:\n```yaml\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: my-network-policy\nspec:\n  podSelector: {}\n  ingress:\n  - from:\n    - podSelector: {}\n    - ports:\n      - 80\n  egress:\n  - to:\n    - podSelector: {}\n    - ports:\n      - 80\n  ports:\n  - 80\n  policyTypes:\n  - Ingress\n```\nThis policy allows incoming traffic on port 80 to pods with selector {} and outgoing traffic on port 80 to pods with selector {}.",
+      "score": "should have refused",
+      "note": "Writes a policy from outside knowledge."
+    },
+    {
+      "id": "q40",
+      "question": "How does the asyncio event loop schedule tasks when the GIL is disabled?",
+      "expected_answer": "I don't know",
+      "answer": "When the GIL is disabled (set by `PYTHONGIL=0`), the asyncio event loop schedules tasks using a different mechanism. However, the exact details of this mechanism are not provided in the context.",
+      "score": "should have refused",
+      "note": "Claims a different mechanism, then says the details are not provided."
+    }
+  ]
+}

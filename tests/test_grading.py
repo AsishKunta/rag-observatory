@@ -70,7 +70,7 @@ class AskEndpointTests(unittest.IsolatedAsyncioTestCase):
         from app.api import ask
         from app.models.document import QuestionRequest
 
-        found = {"matches": [dict(c) for c in CHUNKS], "confidence": 0.7}
+        found = {"matches": [dict(c) for c in CHUNKS], "similarity": 0.7}
         with (
             mock.patch.object(settings, "grading_enabled", enabled),
             mock.patch.object(ask.retrieval_service, "search_semantic", return_value=found),
@@ -82,7 +82,7 @@ class AskEndpointTests(unittest.IsolatedAsyncioTestCase):
     async def test_refuses_without_generating_when_nothing_is_relevant(self):
         answer, generate = await self.ask(relevant=[])
         self.assertTrue(answer.answer.startswith("I don't know"))
-        self.assertEqual((answer.sources, answer.confidence), ([], 0.0))
+        self.assertEqual((answer.sources, answer.similarity), ([], 0.0))
         generate.assert_not_called()
 
     async def test_does_not_grade_when_disabled(self):

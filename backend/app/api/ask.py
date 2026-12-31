@@ -18,14 +18,14 @@ async def ask_question(payload: QuestionRequest):
     # Step 1: Retrieve relevant document chunks
     retrieval_results = retrieval_service.search_semantic(payload.question)
     matches = retrieval_results.get("matches", [])
-    confidence = retrieval_results.get("confidence", 0.0)
+    similarity = retrieval_results.get("similarity", 0.0)
 
     # Step 2 (optional): Keep only chunks that help answer the question. If grading isn't
     # possible (None), carry on with every chunk rather than refuse wrongly.
     if settings.grading_enabled and matches:
         relevant = grading_service.keep_relevant(payload.question, matches)
         if relevant == []:
-            return AnswerResponse(answer=REFUSAL_ANSWER, sources=[], retrieval="semantic", confidence=0.0)
+            return AnswerResponse(answer=REFUSAL_ANSWER, sources=[], retrieval="semantic", similarity=0.0)
         matches = relevant or matches
     sources = list(dict.fromkeys(match["source"] for match in matches))
 
@@ -50,5 +50,5 @@ async def ask_question(payload: QuestionRequest):
         answer=answer,
         sources=sources,
         retrieval=retrieval_type,
-        confidence=confidence,
+        similarity=similarity,
     )

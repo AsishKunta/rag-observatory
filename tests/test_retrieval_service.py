@@ -62,7 +62,7 @@ class HybridRetrievalTests(unittest.TestCase):
         result = self.service.search_semantic("How does Java garbage collection manage memory?")
 
         self.assertEqual(result["matches"][0]["source"], "java.txt")
-        self.assertGreater(result["confidence"], 0.5)
+        self.assertGreater(result["similarity"], 0.5)
 
     def test_semantic_scoring_survives_a_newly_uploaded_document(self):
         # Regression: after the first query cached the Java chunks, uploading a
@@ -81,7 +81,7 @@ class HybridRetrievalTests(unittest.TestCase):
         result = self.service.search_semantic("anything at all")
 
         self.assertEqual(result["matches"], [])
-        self.assertEqual(result["confidence"], 0.0)
+        self.assertEqual(result["similarity"], 0.0)
 
 
 if __name__ == "__main__":

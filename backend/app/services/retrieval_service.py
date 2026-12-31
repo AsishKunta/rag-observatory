@@ -261,23 +261,23 @@ class RetrievalService:
     def search_semantic(self, question: str) -> dict[str, Any]:
         """Return the top chunks, combining semantic and BM25 rankings.
 
-        Confidence is the best chunk's embedding similarity, because fused
+        Similarity is the best chunk's embedding similarity, because fused
         scores only express rank. It is 0 when embeddings are unavailable.
         """
         try:
             top_matches = self.rank_chunks(question, method="rrf")[:3]
-            confidence = max(self._semantic_scores(question, top_matches[:1])[0], 0.0) if top_matches else 0.0
+            similarity = max(self._semantic_scores(question, top_matches[:1])[0], 0.0) if top_matches else 0.0
         except Exception:
             # Keep serving lexical results, but never degrade silently.
             logger.exception("Semantic scoring failed; falling back to BM25-only retrieval.")
             top_matches = self.rank_chunks(question, method="bm25")[:3]
-            confidence = 0.0
+            similarity = 0.0
 
         for match in top_matches:
             answer_text = truncate_answer(match["content"], max_chars=1200)
             match["content"] = format_answer(answer_text)
 
-        return {"matches": top_matches, "retrieval": "semantic", "confidence": round(confidence, 3)}
+        return {"matches": top_matches, "retrieval": "semantic", "similarity": round(similarity, 3)}
 
     def search_keyword(self, question: str) -> dict[str, list[dict[str, Any]]]:
         """Legacy keyword-only search (kept for compatibility)."""

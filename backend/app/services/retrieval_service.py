@@ -11,6 +11,7 @@ import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 
 from app.config.settings import settings
+from app.services.document_service import PAGE_END
 from app.services.embedding_service import EmbeddingService
 
 logger = logging.getLogger(__name__)
@@ -70,11 +71,15 @@ def format_answer(text: str) -> str:
 
 def split_into_chunks(text: str, size: int = 400, overlap: int = 100) -> list[str]:
     """Split text into overlapping chunks while preserving readability."""
-    text = text.strip()
-    if len(text) <= size:
-        return [text]
+    return [chunk for _, chunk in split_with_offsets(text.strip(), size, overlap)]
 
-    chunks: list[str] = []
+
+def split_with_offsets(text: str, size: int = 400, overlap: int = 100) -> list[tuple[int, str]]:
+    """Split stripped text into overlapping chunks, each with its position in the text."""
+    if len(text) <= size:
+        return [(0, text)]
+
+    chunks: list[tuple[int, str]] = []
     start = 0
     length = len(text)
 
@@ -91,15 +96,46 @@ def split_into_chunks(text: str, size: int = 400, overlap: int = 100) -> list[st
             if sentence_break >= size - 100:
                 end = start + sentence_break + 1
 
-        chunk = text[start:end].strip()
+        segment = text[start:end]
+        chunk = segment.strip()
         if chunk:
-            chunks.append(chunk)
+            chunks.append((start + len(segment) - len(segment.lstrip()), chunk))
 
         if end >= length:
             break
         start = max(end - overlap, end - size)
 
     return chunks
+
+
+def clean_pages(raw_text: str) -> tuple[str, list[tuple[int, int, int]]]:
+    """Clean a document's text and say where each page is in it.
+
+    Returns the text and a (page number, start, end) entry per page with text.
+    There are no entries when the text has no page markers.
+    """
+    if PAGE_END not in raw_text:
+        return clean_text(raw_text), []
+
+    raw_pages = raw_text.split(PAGE_END)
+    text = clean_text("\n\n".join(raw_pages))
+    # Cleaning only changes whitespace, so counting the other characters finds each page.
+    positions = [index for index, char in enumerate(text) if not char.isspace()]
+    pages = []
+    first = 0
+    for number, page in enumerate(raw_pages, start=1):
+        size = sum(not char.isspace() for char in page)
+        if size:
+            pages.append((number, positions[first], positions[first + size - 1] + 1))
+            first += size
+    return text, pages
+
+
+def page_of(start: int, length: int, pages: list[tuple[int, int, int]]) -> int | None:
+    """Return the page holding most of a chunk, or None if pages are not known."""
+    if not pages:
+        return None
+    return max(pages, key=lambda page: min(start + length, page[2]) - max(start, page[1]))[0]
 
 
 def truncate_answer(text: str, max_chars: int = 1200) -> str:
@@ -188,10 +224,17 @@ class RetrievalService:
 
         chunks: list[dict[str, Any]] = []
         for txt_file in sorted(processed_dir.glob("*.txt")):
-            cleaned_text = clean_text(txt_file.read_text(encoding="utf-8"))
+            text, pages = clean_pages(txt_file.read_text(encoding="utf-8"))
+            if not text:
+                continue  # for example a scanned PDF, which has no text to search
             # Number chunks per document, so uploading another file never changes an ID.
-            for index, chunk in enumerate(split_into_chunks(cleaned_text, size=400, overlap=100)):
-                chunks.append({"source": txt_file.name, "chunk_id": f"chunk_{index}", "content": chunk})
+            for index, (start, chunk) in enumerate(split_with_offsets(text)):
+                chunks.append({
+                    "source": txt_file.name,
+                    "page": page_of(start, len(chunk), pages),
+                    "chunk_id": f"chunk_{index}",
+                    "content": chunk,
+                })
         return chunks
 
     def _keyword_scores(self, question: str, chunks: list[dict[str, Any]]) -> list[float]:
@@ -285,10 +328,6 @@ class RetrievalService:
 
     def search_keyword(self, question: str) -> dict[str, list[dict[str, Any]]]:
         """Legacy keyword-only search (kept for compatibility)."""
-        processed_dir = Path(settings.upload_dir) / "processed"
-        if not processed_dir.exists():
-            return {"matches": []}
-
         query_tokens = text_tokens(question, remove_stopwords=True)
         if not query_tokens:
             query_tokens = text_tokens(question)
@@ -297,19 +336,9 @@ class RetrievalService:
 
         all_matches: list[dict[str, Any]] = []
 
-        for txt_file in sorted(processed_dir.glob("*.txt")):
-            raw_text = txt_file.read_text(encoding="utf-8")
-            cleaned_text = clean_text(raw_text)
-            chunks = split_into_chunks(cleaned_text, size=400, overlap=100)
-
-            for chunk in chunks:
-                chunk_tokens = text_tokens(chunk, remove_stopwords=True)
-                score = score_chunk(query_tokens, chunk_tokens)
-                all_matches.append({
-                    "score": score,
-                    "source": txt_file.name,
-                    "content": chunk,
-                })
+        for chunk in self._load_chunks():
+            chunk_tokens = text_tokens(chunk["content"], remove_stopwords=True)
+            all_matches.append({**chunk, "score": score_chunk(query_tokens, chunk_tokens)})
 
         all_matches.sort(key=lambda item: item["score"], reverse=True)
 

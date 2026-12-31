@@ -7,7 +7,7 @@ class Source(BaseModel):
     """Source citation for a retrieved document chunk."""
 
     document: str = Field(..., description="Filename of the source document")
-    page: int | None = Field(default=None, description="Page number, or null when it is not known")
+    page: int | None = Field(default=None, description="Page of the PDF, counting from 1, or null when it is not known")
     chunk_id: str = Field(..., description="Identifier of the chunk within the document")
     score: float = Field(default=0.0, description="Embedding similarity to the question (0.0 to 1.0)")
 
@@ -15,7 +15,7 @@ class Source(BaseModel):
         "json_schema_extra": {
             "example": {
                 "document": "java_guide.txt",
-                "page": None,
+                "page": 3,
                 "chunk_id": "chunk_12",
                 "score": 0.91,
             }
@@ -45,7 +45,7 @@ class AskResponse(AnswerResponse):
                 "citations": [
                     {
                         "document": "java_guide.txt",
-                        "page": None,
+                        "page": 3,
                         "chunk_id": "chunk_12",
                         "score": 0.91,
                     },

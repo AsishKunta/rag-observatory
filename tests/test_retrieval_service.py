@@ -10,7 +10,14 @@ from tests.helpers import fresh_embedding_service
 fresh_embedding_service()  # makes the app import below safe without the real model
 
 from app.config.settings import settings  # noqa: E402
-from app.services.retrieval_service import RetrievalService, split_into_chunks  # noqa: E402
+from app.services.retrieval_service import (  # noqa: E402
+    RetrievalService,
+    clean_pages,
+    clean_text,
+    page_of,
+    split_into_chunks,
+    split_with_offsets,
+)
 
 JAVA_DOC = (
     "Java manages memory with garbage collection. "
@@ -36,6 +43,29 @@ class SplitIntoChunksTests(unittest.TestCase):
 
         self.assertTrue(text.startswith(chunks[0]))
         self.assertTrue(text.endswith(chunks[-1]))
+
+
+class PageTests(unittest.TestCase):
+    def test_offsets_point_at_each_chunk(self):
+        text = "  \n\n".join(f"Sentence number {i} is here." for i in range(80))
+        for start, chunk in split_with_offsets(text):
+            self.assertEqual(text[start:start + len(chunk)], chunk)
+
+    def test_pages_are_located_and_blank_pages_still_count(self):
+        text, pages = clean_pages("First  page\f \fThird page\f")
+        self.assertEqual(text, clean_text("First  page\n\n \n\nThird page"))
+        self.assertEqual([(number, text[start:end]) for number, start, end in pages],
+                         [(1, "First page"), (3, "Third page")])
+
+    def test_a_chunk_gets_the_page_holding_most_of_it(self):
+        pages = [(1, 0, 100), (2, 102, 200)]
+        self.assertEqual(page_of(0, 50, pages), 1)
+        self.assertEqual(page_of(90, 60, pages), 2)
+        self.assertEqual(page_of(40, 80, pages), 1)
+
+    def test_text_without_markers_has_no_pages(self):
+        text, pages = clean_pages("Plain text")
+        self.assertEqual((text, pages, page_of(0, 5, pages)), ("Plain text", [], None))
 
 
 class HybridRetrievalTests(unittest.TestCase):
@@ -73,6 +103,15 @@ class HybridRetrievalTests(unittest.TestCase):
         self.assertEqual(result["matches"][0]["chunk_id"], before["chunk_id"])
         self.assertEqual(result["matches"][0]["similarity"], result["similarity"])
         self.assertTrue(all(0 <= match["similarity"] <= 1 for match in result["matches"]))
+
+    def test_matches_have_pages_and_empty_documents_are_skipped(self):
+        self.add_document("guide.txt", f"{PYTHON_DOC}\f{JAVA_DOC * 4}\f")
+        self.add_document("scanned.txt", "\f\f")
+        match = self.service.search_semantic("java garbage collection memory")["matches"][0]
+
+        self.assertEqual((match["source"], match["page"]), ("guide.txt", 2))
+        self.assertNotIn("scanned.txt", [chunk["source"] for chunk in self.service._load_chunks()])
+        self.assertEqual(self.service.search_keyword("garbage")["matches"][0]["page"], 2)
 
     def test_semantic_scoring_survives_a_newly_uploaded_document(self):
         # Regression: after the first query cached the Java chunks, uploading a

@@ -82,5 +82,17 @@ class SavePdfTests(unittest.TestCase):
         self.assertFalse((self.upload_dir / "notes.pdf").exists())
 
 
+class ExtractTextTests(unittest.TestCase):
+    def test_every_page_is_marked_but_not_counted_as_text(self):
+        pages = [mock.Mock(**{"extract_text.return_value": text}) for text in ("One\f", None, "Three")]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(settings, "upload_dir", Path(tmp)):
+            with mock.patch("app.services.document_service.PdfReader", return_value=mock.Mock(pages=pages)):
+                result = DocumentService().extract_text_from_pdf("notes.pdf")
+            text = (Path(tmp) / "processed" / "notes.txt").read_text(encoding="utf-8")
+
+        self.assertEqual(text, "One\n\f\fThree\f")
+        self.assertEqual((result["pages"], result["characters"]), (3, len("One\n\n\n\n\nThree")))
+
+
 if __name__ == "__main__":
     unittest.main()

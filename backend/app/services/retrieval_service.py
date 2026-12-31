@@ -189,8 +189,9 @@ class RetrievalService:
         chunks: list[dict[str, Any]] = []
         for txt_file in sorted(processed_dir.glob("*.txt")):
             cleaned_text = clean_text(txt_file.read_text(encoding="utf-8"))
-            for chunk in split_into_chunks(cleaned_text, size=400, overlap=100):
-                chunks.append({"source": txt_file.name, "content": chunk})
+            # Number chunks per document, so uploading another file never changes an ID.
+            for index, chunk in enumerate(split_into_chunks(cleaned_text, size=400, overlap=100)):
+                chunks.append({"source": txt_file.name, "chunk_id": f"chunk_{index}", "content": chunk})
         return chunks
 
     def _keyword_scores(self, question: str, chunks: list[dict[str, Any]]) -> list[float]:
@@ -261,23 +262,26 @@ class RetrievalService:
     def search_semantic(self, question: str) -> dict[str, Any]:
         """Return the top chunks, combining semantic and BM25 rankings.
 
-        Similarity is the best chunk's embedding similarity, because fused
-        scores only express rank. It is 0 when embeddings are unavailable.
+        Each match has its embedding similarity, because fused scores only
+        express rank. The overall similarity is the best-ranked chunk's. Both
+        are 0 when embeddings are unavailable.
         """
         try:
             top_matches = self.rank_chunks(question, method="rrf")[:3]
-            similarity = max(self._semantic_scores(question, top_matches[:1])[0], 0.0) if top_matches else 0.0
+            similarities = self._semantic_scores(question, top_matches) if top_matches else []
         except Exception:
             # Keep serving lexical results, but never degrade silently.
             logger.exception("Semantic scoring failed; falling back to BM25-only retrieval.")
             top_matches = self.rank_chunks(question, method="bm25")[:3]
-            similarity = 0.0
+            similarities = [0.0] * len(top_matches)
 
-        for match in top_matches:
+        for match, similarity in zip(top_matches, similarities):
+            match["similarity"] = round(max(similarity, 0.0), 3)
             answer_text = truncate_answer(match["content"], max_chars=1200)
             match["content"] = format_answer(answer_text)
 
-        return {"matches": top_matches, "retrieval": "semantic", "similarity": round(similarity, 3)}
+        best = top_matches[0]["similarity"] if top_matches else 0.0
+        return {"matches": top_matches, "retrieval": "semantic", "similarity": best}
 
     def search_keyword(self, question: str) -> dict[str, list[dict[str, Any]]]:
         """Legacy keyword-only search (kept for compatibility)."""

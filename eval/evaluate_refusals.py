@@ -30,18 +30,12 @@ import evaluate as ev
 
 from app.config.settings import settings
 from app.services.grading_service import RELEVANCE_CUTOFF, GradingService
+from app.services.grading_service import is_refusal as declined
 from app.services.llm_service import LLMService
 from app.services.retrieval_service import RetrievalService
 
 # The best similarity cutoff on tuning_questions.json.
 SIMILARITY_CUTOFF = 0.64
-# The sentence the answering prompt tells the model to use, in part.
-DECLINE_PHRASES = ("don't have enough information", "do not have enough information", "i don't know")
-
-
-def declined(answer: str) -> bool:
-    return any(phrase in answer.lower().replace("\u2019", "'") for phrase in DECLINE_PHRASES)
-
 
 def summarize(rows: list[dict], key: str) -> dict:
     """Count refusals for one approach. ``key`` names a boolean field in rows."""

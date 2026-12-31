@@ -6,6 +6,9 @@ from pypdf import PdfReader
 from app.config.settings import settings
 
 PDF_SIGNATURE = b"%PDF-"
+# Ends every page in extracted text, so citations can say which page a passage is
+# on. The form feed is what other PDF text tools use too.
+PAGE_END = "\f"
 
 
 class InvalidUploadError(ValueError):
@@ -58,7 +61,7 @@ class DocumentService:
 
         extracted_pages = []
         for page in reader.pages:
-            text = page.extract_text() or ""
+            text = (page.extract_text() or "").replace(PAGE_END, "\n")
             extracted_pages.append(text)
 
         full_text = "\n\n".join(extracted_pages).strip()
@@ -66,7 +69,7 @@ class DocumentService:
         processed_dir.mkdir(parents=True, exist_ok=True)
 
         target_file = processed_dir / f"{source_path.stem}.txt"
-        target_file.write_text(full_text, encoding="utf-8")
+        target_file.write_text("".join(page + PAGE_END for page in extracted_pages), encoding="utf-8")
 
         return {
             "filename": target_file.name,
